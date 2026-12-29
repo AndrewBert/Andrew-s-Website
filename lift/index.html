@@ -94,7 +94,9 @@ const film=id=>{ // id: a YouTube id, a file name, or nothing
 };
 const clock=()=>{const f=vid.querySelector('video');try{return f?(f.paused?-1:f.currentTime):ytReady&&yt.getPlayerState()===1?yt.getCurrentTime():-1}catch(e){return -1}};
 
-const TESTS=[['YouTube','jHMkcYbECkA'],['MP4 file','clip.mp4'],['WebM file','clip.webm']];
+// ?yt=ID tries another video in the first test, to see if it may play here.
+const asked=new URLSearchParams(location.search).get('yt');
+const TESTS=[['YouTube',/^[\w-]{11}$/.test(asked||'')?asked:'jHMkcYbECkA'],['MP4 file','clip.mp4'],['WebM file','clip.webm']];
 function draw(keep){
  let h='',m,f='';const c=run||P?cur():null,ex=c&&c.ex;
  if(scr==='wait'){h=`<h2>${trouble||'Getting the workout'}</h2>`;m=buttons([[trouble?'Try again':'Wait',()=>{trouble='';draw();load()}]])}
@@ -103,7 +105,7 @@ function draw(keep){
   h=`<h2 style="font-size:12cqw">${esc(P.name)}</h2><ul class="list">${P.exercises.map(e=>`<li><span>${esc(e.name)}</span><b>${e.left.length} × ${e.reps.join('–')}</b></li>`).join('')}</ul>`;
   const l=[['Video test',()=>{test=0;note='';go('test')}]];if(mid)l.push(['Start over',()=>{run=null;begin()}]);l.push([mid?'Carry on':'Start',begin]);m=buttons(l);
  }else if(scr==='test'){
-  f=TESTS[test][1];h=`<div class="top"><span>Video test ${test+1} of 3</span><span id="tick"></span></div><h2>${TESTS[test][0]}</h2><p>${note||(test?'You should see moving colors.':'You should see a man rowing.')}</p>`;
+  f=TESTS[test][1];h=`<div class="top"><span>Video test ${test+1} of 3</span><span id="tick"></span></div><h2>${TESTS[test][0]}</h2><p>${note||(test?'You should see moving colors.':'You should see a real video.')}</p>`;
   m=buttons([['Back',()=>{note='';if(test){test--;draw()}else home()}],[test<2?'Next':'Done',()=>{note='';if(test<2){test++;draw()}else home()}]]);
  }else if(scr==='set'){
   const v=ex.views[view]||ex.views[0];f=failed.has(v.yt)?'':v.yt;
