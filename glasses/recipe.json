@@ -25,10 +25,10 @@
     { "title": "Sauce, part 1", "amounts": "4½ tbsp tamari, 2¼ tsp sugar, 1½ tsp rice vinegar", "do": "Put all three in a small bowl." },
     { "title": "Sauce, part 2", "amounts": "1½ tsp garlic oil, ¾ tsp sesame oil, ¾ tsp squeeze ginger", "do": "Add them to the same bowl. Stir well. Set the sauce aside." },
     { "title": "Meat in the pan", "amounts": "454 g ground turkey, 225 g ground chicken", "do": "Large skillet, medium-high heat. Flat frozen meat can go straight in. Wash your hands." },
-    { "title": "Season and brown", "amounts": "1½ tbsp tamari, ⅜ tsp black pepper", "do": "Add both. Break the meat into small pieces as it cooks.", "minutes": 7 },
+    { "title": "Season and brown", "amounts": "1½ tbsp tamari, ⅜ tsp pepper", "do": "Add both. Break the meat into small pieces as it cooks.", "minutes": 7 },
     { "title": "Check the meat", "amounts": "No pink left, 165°F", "do": "Not there yet? Keep it on the heat and check again. Meat that went in frozen needs 5 to 10 min more." },
     { "title": "Take the meat out", "amounts": "All the cooked meat", "do": "Spoon off the extra fat. Move the meat to a clean plate." },
-    { "title": "Cook the coleslaw mix", "amounts": "2¼ tsp olive oil, 1 bag (454 g) coleslaw mix", "do": "Same skillet, medium-high heat. Oil first, then the mix. Stir until it just starts to wilt.", "minutes": 4 },
+    { "title": "Cook the coleslaw", "amounts": "2¼ tsp olive oil, 1 bag (454 g)", "do": "Same skillet, medium-high heat. Oil first, then the coleslaw mix. Stir until it just starts to wilt.", "minutes": 4 },
     { "title": "Put it together", "amounts": "All the meat, all the sauce, ⅜ tsp black pepper", "do": "Add them to the skillet. Stir until most of the liquid is gone." },
     { "title": "Taste, then serve", "amounts": "Salt to taste, the rice, the green onions", "do": "Add salt only if it needs it. Spoon it over the rice. Green onions on top." }
   ],
