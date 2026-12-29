@@ -12,8 +12,8 @@ button{font:inherit;color:inherit;cursor:pointer}[hidden]{display:none!important
 /* The lens. 1cqw is 6px on the 600px display. */
 #lens{container-type:size;background:#000;color:#fff;overflow:hidden}
 .app{height:100%;display:flex;flex-direction:column;padding:3cqw}
-#vid{flex:none;width:94cqw;height:52.9cqw;background:#1c1c1c;margin-bottom:2cqw}#vid.low{width:44cqw;height:24.75cqw}
-#hold{height:100%}#vid iframe,#vid video,#vid img{display:block;width:100%;height:100%;border:0}
+#vid{flex:none;width:94cqw;height:52.9cqw;background:#1c1c1c;margin-bottom:2cqw}
+#hold{height:100%}#vid iframe,#vid video,#vid img{object-fit:contain;display:block;width:100%;height:100%;border:0}
 .top{display:flex;justify-content:space-between;font-size:5cqw;font-weight:600;color:#ffe58a}
 .app h2{font-size:8.4cqw;line-height:1.05;margin:.6cqw 0;font-weight:700}
 .app p{margin:0;font-size:5.6cqw;line-height:1.2}
@@ -21,7 +21,7 @@ button{font:inherit;color:inherit;cursor:pointer}[hidden]{display:none!important
 .nums small{font-size:5.4cqw;font-weight:600}.nums #film{font-size:4.2cqw;margin-left:auto;color:#ffe58a}
 .big{font-size:32cqw;line-height:1;font-weight:800;color:#ffd84d;font-variant-numeric:tabular-nums;margin:3cqw 0}
 .list{margin:2cqw 0 0;padding:0;list-style:none;font-size:5.6cqw;line-height:1.25}
-.list li{display:flex;justify-content:space-between;gap:3cqw;padding:1.1cqw 0}.list b{color:#ffd84d;white-space:nowrap}
+.tight{font-size:4.6cqw;margin:0}.tight li{padding:.5cqw 0!important}.list li{display:flex;justify-content:space-between;gap:3cqw;padding:1.1cqw 0}.list b{color:#ffd84d;white-space:nowrap}
 .acts{margin-top:auto;display:flex;gap:2cqw;padding-top:1.6cqw}
 .acts button{flex:1 1 auto;min-height:13cqw;border:.7cqw solid #ffe58a;border-radius:3cqw;background:#000;font-size:5.6cqw;font-weight:700;padding:0 1.2cqw;white-space:nowrap}
 .acts .go{flex:1.6 1 auto}.acts button:focus{outline:0}.acts .on{background:#fff;color:#000;border-color:#fff}
@@ -57,8 +57,8 @@ const cur=()=>flat[Math.min(run?run.done:0,flat.length-1)];
 const left=()=>run&&run.restEnd?Math.max(0,Math.ceil((run.restEnd-Date.now())/1000)):0;
 
 // Buttons are made once and never replaced, so the glasses keep the selection.
-lens.innerHTML='<div class="app"><div id="vid" hidden><div id="hold"></div><video id="clip" muted loop playsinline hidden></video></div><div id="main"></div><div class="acts">'+'<button></button>'.repeat(4)+'</div></div>';
-const vid=$('vid'),hold=$('hold'),clip=$('clip'),btns=[...lens.querySelectorAll('.acts button')],acts=new Map();let mark=btns[3];
+lens.innerHTML='<div class="app"><div id="vid" hidden><div id="hold"></div><img id="still" alt="" hidden><video id="clip" muted loop playsinline hidden></video></div><div id="main"></div><div class="acts">'+'<button></button>'.repeat(4)+'</div></div>';
+const vid=$('vid'),hold=$('hold'),clip=$('clip'),still=$('still'),btns=[...lens.querySelectorAll('.acts button')],acts=new Map();let mark=btns[3];
 const pick=b=>{mark=b;for(const x of btns)x.classList.toggle('on',x===b)};
 const held=()=>btns.includes(document.activeElement);
 const refocus=()=>{if(glasses()&&!held())mark.focus({preventScroll:true})};
@@ -85,38 +85,50 @@ const make=()=>{
 // A film that has not started is asked again every second: first without sound, then with quiet sound. The #lens preview stays silent.
 const nudge=()=>{if(!want||!ytReady||playing()||state===3||++tries>12)return;if(tries===5)louder();cue()};
 const louder=()=>{if(location.hash==='#lens')return;loud=true;try{yt.unMute();yt.setVolume(5)}catch(e){}};
-const byPinch=()=>{louder();tries=0;cue()}; // inside the pinch itself
+const byPinch=()=>{hold.hidden=false;still.hidden=true;louder();tries=0;cue()}; // inside the pinch itself
 const stuck=()=>!!want&&ytReady&&!playing()&&state!==3&&tries>7;
 const secs=()=>Math.round((performance.now()-since)/1000);
 const status=()=>{const p=$('film');if(!p)return;p.textContent=!want||playing()?'':stuck()?'Not started':`Loading ${secs()} s`;
  if(scr==='set'&&stuck()!==wasStuck){wasStuck=stuck();draw(true)}};
+// Until the player is ready, or if it will not start, three pictures that YouTube makes from the same video take turns.
+const frames=()=>{const on=!!want&&!check&&!playing()&&(!ytReady||stuck());still.hidden=!on;if(want&&!check)hold.hidden=on;
+ if(on)still.src=`https://i.ytimg.com/vi/${want}/hq${Math.floor(performance.now()/1200)%3+1}.jpg`};
 let wasStuck=false;
 const film=id=>{ // id: a YouTube id, or nothing
- vid.hidden=!id;clip.hidden=true;hold.hidden=false;
+ vid.hidden=!id;clip.hidden=still.hidden=true;hold.hidden=false;
  if(!id){want='';try{if(ytReady)yt.pauseVideo()}catch(e){}return}
  if(want!==id){want=id;since=performance.now();state=yt&&yt.lifted===id?state:-1;tries=0;wasStuck=false;askApi();make();cue()}
 };
 
 // ?yt=ID tries another video in the first test, to see if it may play here.
 const asked=new URLSearchParams(location.search).get('yt');
-const TESTID=/^[\w-]{11}$/.test(asked||'')?asked:'jHMkcYbECkA',VERSION=5;
-// The video check runs by itself and ends in three short lines he can read out.
+const TESTID=/^[\w-]{11}$/.test(asked||'')?asked:'jHMkcYbECkA';
+// The video check runs by itself and ends in one code he can read out, a number for each way:
+// 1 plays, 2 refused without a pinch, 3 error, 4 nothing arrives, 5 arrives but does not start, 6 the player never came, 7 not possible here.
+const SAYS=['','plays','refused','error','nothing arrives','does not start','no player','not possible'];
 let check=null;
 const nap=ms=>new Promise(f=>setTimeout(f,ms));
-const tryFile=async(src,now)=>{ // now: play() inside the pinch, then wait up to 20 s for the picture to move
- const t=performance.now(),s=()=>Math.round((performance.now()-t)/1000)+' s';let no='';
- hold.hidden=true;clip.hidden=false;vid.hidden=false;clip.src=src;const p=clip.play();p&&p.catch(e=>no=e.name);
- for(let k=0;k<80;k++){await nap(250);if(clip.error)return'error '+clip.error.code;if(no&&no!=='AbortError')return no.replace('Error','');if(clip.currentTime>.4)return'plays, '+s()}
- return`stuck, ready ${clip.readyState}, net ${clip.networkState}`};
-const tryYT=async()=>{hold.hidden=false;clip.hidden=true;want='';film(TESTID);note='';
- for(let k=0;k<180;k++){await nap(250);if(playing())return`plays, ${secs()} s`;if(note)return note.replace('YouTube ','').toLowerCase()}
- return!self.YT?'no player script':!ytReady?'player not ready':`waiting, state ${state}`};
+const watch=async(ms,src)=>{ // play a file and see if the picture moves. The first play() happens inside the pinch.
+ let no='';hold.hidden=still.hidden=true;clip.hidden=vid.hidden=false;clip.src=src;const p=clip.play();p&&p.catch(e=>no=e.name);
+ for(let k=0;k<ms/250;k++){await nap(250);if(clip.error)return 3;if(no==='NotAllowedError')return 2;if(clip.currentTime>.4)return 1}
+ return clip.readyState?5:4};
+const got={};
+const load1=async f=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);try{const a=await fetch(f+'?t='+Date.now(),{signal:c.signal,cache:'no-store'});if(!a.ok)throw 0;return got[f]=await a.arrayBuffer()}finally{clearTimeout(t)}};
+const whole=f=>got[f]?watch(8000,URL.createObjectURL(new Blob([got[f]],{type:'video/'+f.split('.')[1]}))):4;
+const pieces=()=>{const T='video/webm; codecs="vp9"';if(!got['clip.webm'])return 4;if(!self.MediaSource||!MediaSource.isTypeSupported(T))return 7;
+ const m=new MediaSource();m.onsourceopen=()=>{try{const b=m.addSourceBuffer(T);b.onupdateend=()=>{try{m.endOfStream()}catch(e){}};b.appendBuffer(got['clip.webm'])}catch(e){}};return watch(8000,URL.createObjectURL(m))};
+const tryYT=async()=>{clip.hidden=still.hidden=true;hold.hidden=false;want='';film(TESTID);note='';
+ for(let k=0;k<160;k++){await nap(250);if(playing())return 1;if(note)return 3}return ytReady?state===3?4:5:6};
+const WAYS=[['Straight from the web',()=>watch(8000,'clip.mp4')],['Downloaded MP4',()=>whole('clip.mp4')],['Downloaded WebM',()=>whole('clip.webm')],['In pieces',pieces],['YouTube',tryYT]];
 async function runCheck(){
- const me=check={lines:[],now:'MP4 file'};draw(true);
- const step=async(name,f)=>{if(check!==me)return;me.now=name;draw(true);const x=await f();if(check===me)me.lines.push(name+': '+x)};
- await step('MP4 file',()=>tryFile('clip.mp4'));await step('WebM file',()=>tryFile('clip.webm'));
- if(check!==me)return;clip.pause();clip.removeAttribute('src');clip.load();await step('YouTube',tryYT);
- if(check===me){me.now='';film('');draw()}
+ const me=check={code:[],now:WAYS[0][0],sec:0};note='';draw(true);
+ for(const [i,[name,f]] of WAYS.entries()){
+  me.now=name;draw(true);
+  if(i===1){const t=performance.now();try{await load1('clip.mp4');me.sec=(performance.now()-t)/1000;await load1('clip.webm')}catch(e){}if(check!==me)return}
+  const n=await f();if(check!==me)return;me.code.push(n);
+  if(i<4){clip.pause();clip.removeAttribute('src');clip.load()}
+ }
+ me.err=note;note='';film('');me.now='';draw();
 }
 const endCheck=()=>{check=null;note='';clip.pause();clip.removeAttribute('src');home()};
 function draw(keep){
@@ -127,10 +139,12 @@ function draw(keep){
   h=`<h2 style="font-size:12cqw">${esc(P.name)}</h2><ul class="list">${P.exercises.map(e=>`<li><span>${esc(e.name)}</span><b>${e.left.length} × ${e.reps.join('–')}</b></li>`).join('')}</ul>`;
   const l=[['Video check',()=>{check=null;note='';go('test')}]];if(mid)l.push(['Start over',()=>{run=null;begin()}]);l.push([mid?'Carry on':'Start',begin]);m=buttons(l);
  }else if(scr==='test'){
-  const L=(check?check.lines:[]).map(x=>`<li><span>${esc(x)}</span></li>`).join('');f=null;
-  if(!check){h=`<h2 style="font-size:12cqw">Video check</h2><p>It tries three videos by itself. It can take a minute.</p>`;m=buttons([['Back',home],['Run it',runCheck]])}
-  else if(check.now){h=`<div class="top"><span>Checking: ${esc(check.now)}</span><span id="tick"></span></div><ul class="list">${L}</ul>`;m=buttons([['Stop',endCheck]])}
-  else{h=`<div class="top"><span>Read me these lines</span><span>v${VERSION}</span></div><ul class="list">${L}<li><span>Do the colors above move?</span></li></ul>`;m=buttons([['Run again',runCheck],['Done',endCheck]])}
+  f=null;const c=check;
+  if(!c){h=`<h2 style="font-size:12cqw">Video check</h2><p>It tries five ways to play a video, by itself. It can take 90 seconds.</p>`;m=buttons([['Back',home],['Run it',runCheck]])}
+  else if(c.now){h=`<div class="top"><span>Way ${c.code.length+1} of 5</span><span id="tick"></span></div><h2>${esc(c.now)}</h2>`;m=buttons([['Stop',endCheck]])}
+  else{const v=/Chrome\/(\d+)/.exec(navigator.userAgent);
+   h=`<div class="top"><span>Read me this code</span><span>v6</span></div><div class="big" style="font-size:19cqw;margin:1cqw 0">${c.code.join(' ')}</div><ul class="list tight">${WAYS.map((w,i)=>`<li><span>${w[0]}</span><b>${SAYS[c.code[i]]}${i===4&&c.err?' '+c.err.replace(/\D/g,''):''}</b></li>`).join('')}<li><span>Download ${c.sec?c.sec.toFixed(1)+' s':'failed'}</span><b>${v?'Chrome '+v[1]:''}${document.hidden?', hidden':''}</b></li></ul>`;
+   m=buttons([['Run again',runCheck],['Done',endCheck]])}
  }else if(scr==='set'){
   const v=ex.views[view]||ex.views[0];f=failed.has(v.yt)?'':v.yt;
   h=`<div class="top"><span>${esc(ex.name)}</span><span>Set ${c.n+1} of ${ex.left.length}</span></div><div class="nums"><span>${ex.reps.join('–')} <small>reps${ex.side?', '+esc(ex.side):''}</small></span><small id="film"></small></div><p>${esc(f?'':note?note+'. ':'')}${ex.left[c.n]?`Stop with ${ex.left[c.n]} left in you.`:"Go until you can't do another."}</p>`;
@@ -144,8 +158,7 @@ function draw(keep){
   h=`<h2 style="font-size:15cqw;margin-top:14cqw">All ${flat.length} sets done</h2><p>${esc(P.name)} is finished.</p>`;
   m=buttons([['Back',undo],['Finish',()=>{run=null;save();home()}]]);
  }
- const pic=vid.querySelector('img');if(f!==null)film(f);
- const over=scr==='test'&&!!check&&!check.now;vid.classList.toggle('low',over);if(over){vid.hidden=false;hold.hidden=clip.hidden=true;if(!pic){const g=new Image();g.src='loop.webp';g.alt='';vid.append(g)}}else{if(pic)pic.remove();if(scr==='test'&&!check)vid.hidden=true}
+ if(f!==null)film(f);if(scr==='test'&&(!check||!check.now))vid.hidden=true;
  const M=$('main'),app=M.parentNode;M.innerHTML=h;if(scr==='set')status();
  for(let k=1;;k-=.05){M.style.zoom=k;if(k<.6||app.scrollHeight<=app.clientHeight+1)break}
  if(!keep||mark.hidden){pick(m);m.focus({preventScroll:true});for(const t of[60,250,600])setTimeout(refocus,t)}
@@ -182,9 +195,9 @@ for(const t of['focus','pageshow','blur'])addEventListener(t,()=>setTimeout(refo
 setInterval(()=>{
  if(scr==='rest'){const l=left(),c=$('clock');if(!l){quiet=performance.now()+700;ready();const x=cur();say(x.n?`Set ${x.n+1}. ${x.ex.reps.join(' to ')} reps.`:`Next, ${x.ex.name}.`)}else c.textContent=mmss(l)}
  if(scr==='set')status();
- {const k=$('tick');if(k&&check)k.textContent=check.now==='YouTube'?secs()+' s':''}
+ {const k=$('tick');if(k&&check)k.textContent=check.now==='YouTube'?secs()+' s':'working'}
 },500);
-setInterval(nudge,1000);
+setInterval(nudge,1000);setInterval(frames,400);
 
 async function load(){
  try{const a=await fetch('plan.json?t='+Date.now(),{cache:'no-store'});if(!a.ok)throw 0;const p=await a.json();
