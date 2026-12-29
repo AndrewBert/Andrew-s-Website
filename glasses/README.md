@@ -51,9 +51,10 @@ Open the shortcut on the glasses. The page reads the recipe each time it opens, 
 - **name:** up to 32 characters.
 - **source:** the site the recipe came from, with its https address. Always give it.
 - **changes:** what differs from the source. Leave it empty if nothing does. It shows on a phone, not on the glasses.
-- **ingredients:** every ingredient, in grams where there is a weight. Ten fit on one screen, and more go on the next.
-- **steps:** one action each. `title` up to 24 characters, `amounts` up to 60, `do` up to 120. Longer text gets smaller.
-- **amounts:** every ingredient that the step uses, with its amount.
+- **grams:** put grams beside every spoon and cup amount, in `ingredients` and in `amounts`: `3 tbsp (54 g) tamari`. The wearer weighs things. If the source gives only spoons, convert, and say in `changes` that the grams are converted.
+- **ingredients:** every ingredient, with grams. Ten fit on one screen, and more go on the next.
+- **steps:** one action each. `title` up to 24 characters, `amounts` up to 95 and four foods at most, `do` up to 120. Longer text gets smaller.
+- **amounts:** every ingredient that the step uses, with its amount. Put a comma and a space between them. The page keeps each one in one piece.
 - **minutes:** only on a step with a timer. A number, such as 8 or 1.5. The first pinch starts it. When it ends, the next step opens. So put what comes after the wait in the next step.
 - **end:** one or two short sentences for the last screen.
 

@@ -13,12 +13,15 @@ else if (r.name.length > 32) warn.push('name is over 32 characters');
 if (!r.source || !str(r.source.name) || !/^https:\/\//.test(r.source.url || '')) bad.push('source needs a name and an https url');
 if (!Array.isArray(r.ingredients) || !r.ingredients.length) bad.push('ingredients is empty');
 if (!Array.isArray(r.steps) || !r.steps.length) bad.push('steps is empty');
+// "3 tbsp (54 g) tamari" is right. "3 tbsp tamari" gets a warning.
+const noGrams = t => /\b(tbsp|tsp|cups?)\b(?!\s*\([\d.]+\s*g\))/i.test(t || '');
 const said = (r.steps || []).map(s => `${s?.title} ${s?.amounts} ${s?.do}`).join(' ').toLowerCase();
 for (const [n, i] of (r.ingredients || []).entries()) {
   if (!str(i?.item) || !str(i?.amount)) { bad.push(`ingredient ${n + 1} needs item and amount`); continue; }
   const words = i.item.toLowerCase().split(/[^a-zà-ÿ]+/).filter(w => w.length > 2 && !/^(fresh|dried|cooked|pitted|black|red|green|large|small|and|the)$/.test(w));
   if (words.length && !words.some(w => said.includes(w.replace(/s$/, '')))) bad.push(`no step names "${i.item}"`);
-  if (i.item.length + i.amount.length > 30) warn.push(`ingredient "${i.item}" is long; it will wrap or shrink`);
+  if (noGrams(i.amount)) warn.push(`ingredient "${i.item}" has no grams beside its spoon or cup amount`);
+  if (i.item.length + i.amount.length > 34) warn.push(`ingredient "${i.item}" is long; it will wrap or shrink`);
 }
 for (const [n, s] of (r.steps || []).entries()) {
   const at = `step ${n + 1}`;
@@ -27,7 +30,8 @@ for (const [n, s] of (r.steps || []).entries()) {
   if (s.minutes !== undefined && !(typeof s.minutes === 'number' && s.minutes > 0)) bad.push(`${at}: minutes must be a number, such as 8`);
   if (s.minutes === undefined && /\b\d+\s*(min|minutes)\b/i.test(s.do)) warn.push(`${at} names minutes in its text but has no timer`);
   if (s.title.length > 24) warn.push(`${at}: title is over 24 characters`);
-  if ((s.amounts || '').length > 60) warn.push(`${at}: amounts is over 60 characters`);
+  if ((s.amounts || '').length > 95) warn.push(`${at}: amounts is over 95 characters`);
+  if (noGrams(s.amounts)) warn.push(`${at}: a spoon or cup amount has no grams beside it`);
   if (s.do.length > 120) warn.push(`${at}: do is over 120 characters`);
 }
 if (/°\s*C\b|celsius/i.test(JSON.stringify(r))) bad.push('use Fahrenheit only');

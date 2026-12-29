@@ -19,7 +19,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .app h2{font-size:9cqw;line-height:1.05;margin:0 0 1.5cqw;font-weight:700}
 
 .app p{margin:0;font-size:5.9cqw}
-.app .amt{font-size:6.4cqw;line-height:1.16;font-weight:700;color:#ffb09a;margin:0 0 2.6cqw}
+.app .amt{font-size:6.4cqw;line-height:1.16;font-weight:700;color:#ffb09a;margin:0 0 2.6cqw}.amt span{display:inline-block}
 .clock{font-size:21cqw;line-height:1;font-weight:700;color:#ffd76a;font-variant-numeric:tabular-nums;margin:1cqw 0 2cqw}
 .list{display:grid;grid-template-columns:1fr auto;gap:.5cqw 3cqw;font-size:4.7cqw;margin:0}.list dt,.list dd{margin:0}.list dd{color:#ffb09a;font-weight:700;text-align:right}
 .acts{margin-top:auto;display:flex;gap:2.4cqw;padding-top:2cqw}
@@ -70,6 +70,8 @@ const glasses=()=>root.classList.contains('glasses');
 let R=null,N=0,at=WAIT,saved=0,timer=null,quiet=0,last=0,trouble='',later=null; // timer: {step,end,rang}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({id:R.id,at:saved,timer,t:Date.now()}))}catch(e){}};
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// Each amount stays in one piece, so a line never splits "7 g" from its food.
+const amounts=t=>String(t??'').split(', ').map((x,i,a)=>`<span>${esc(x)}${i<a.length-1?',':''}</span>`).join(' ');
 const left=()=>timer?Math.max(0,Math.ceil((timer.end-Date.now())/1000)):0;
 const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 const say=t=>{try{speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t))}catch(e){}};
@@ -105,14 +107,15 @@ function draw(keep){
   set(extra);set(backB,'Back',()=>go(N-1));set(next,'Finish',home);
  }else{
   const s=R.steps[at],mine=timer&&timer.step===at&&l,min=Number(s.minutes)||0;
-  h=`<div class="top"><span>Step ${at+1} of ${N}</span><span id="chip">${mine?'':T}</span></div><div class="bar">${R.steps.map((_,j)=>`<i class="${j<at?'d':j===at?'c':''}"></i>`).join('')}</div><h2>${esc(s.title)}</h2><p class="amt">${esc(s.amounts)}</p>`
+  h=`<div class="top"><span>Step ${at+1} of ${N}</span><span id="chip">${mine?'':T}</span></div><div class="bar">${R.steps.map((_,j)=>`<i class="${j<at?'d':j===at?'c':''}"></i>`).join('')}</div><h2>${esc(s.title)}</h2><p class="amt">${amounts(s.amounts)}</p>`
   +(mine?`<div class="clock" id="clock">${mmss(l)}</div><p>Opens the next step when it ends.</p>`:`<p>${esc(s.do)}</p>`);
   set(extra,mine?'+1 min':'',()=>{timer.end+=6e4;save();draw(true)});
   set(backB,'Back',()=>at?go(at-1):home());
   if(min&&!mine)set(next,`Start ${mmss(min*60)}`,startTimer);else set(next,at===N-1?'Done':'Next',()=>go(at+1));
  }
  const m=$('main'),app=m.parentNode;m.innerHTML=h;
- for(let k=1;;k-=.05){m.style.zoom=k;if(k<.6||app.scrollHeight<=app.clientHeight+1)break} // long text gets smaller until it fits
+ const row=app.lastElementChild,room=app.clientHeight-parseFloat(getComputedStyle(app).paddingBottom)+1;
+ for(let k=1;;k-=.05){m.style.zoom=k;if(k<.6||row.offsetTop+row.offsetHeight<=room)break} // long text gets smaller until it fits
  if(!keep||mark.hidden){aim();for(const t of[60,250,600])setTimeout(()=>{if(glasses()&&!held())mark.focus({preventScroll:true})},t)}
 }
 
