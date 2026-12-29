@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Side Note demo, on the phone</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Listens to a conversation and sends short cues to display glasses">
+<style>
+:root{color-scheme:dark;--lime:#c9f26b;--soft:#b9bfae;--line:#3a3f35}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#14161c;color:#f3f1ea;font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-wrap:break-word}
+main{max-width:560px;margin:0 auto;padding:20px 18px calc(40px + env(safe-area-inset-bottom))}
+h1{font-size:26px;line-height:1.15;margin:0 0 4px}h2{font-size:19px;margin:28px 0 6px}
+p{margin:6px 0}.soft{color:var(--soft)}[hidden]{display:none!important}
+input,button,select{font:inherit;color:inherit}
+input,select{width:100%;min-height:52px;background:#000;border:1.5px solid var(--line);border-radius:12px;padding:0 14px}
+#code{font-size:25px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+button{min-height:52px;border:1.5px solid var(--line);background:none;border-radius:12px;padding:0 18px;font-weight:650;cursor:pointer}
+.main{width:100%;min-height:62px;background:var(--lime);border-color:var(--lime);color:#101304;font-size:20px;font-weight:700;margin-top:12px}
+button:disabled{opacity:.5}:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.links{display:grid;gap:4px;margin:14px 0 0;padding:0;list-style:none}.links li::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:#7a7f73;margin-right:9px}.links .ok::before{background:var(--lime)}.links .no::before{background:#ff9d6b}
+#sign{background:var(--lime);color:#101304;border-radius:20px;padding:22px 18px;margin:0 0 14px;text-align:center}
+#sign b{display:block;font-size:min(13vw,62px);line-height:1;letter-spacing:-.02em}
+#level{height:8px;border-radius:9px;background:#10130433;margin-top:14px;overflow:hidden}#level i{display:block;height:100%;width:0;background:#101304}
+#stop{width:100%;border-color:#ff9d6b}
+#words{min-height:90px;font-size:21px;line-height:1.35}#words p:last-child{color:#fff}#words p{color:var(--soft)}
+.cue{border-top:1.5px solid var(--line);padding:10px 0}.cue strong{color:var(--lime);font-size:20px}
+.row{display:flex;gap:8px;margin-top:8px}.row input{flex:1}
+summary{cursor:pointer;padding:12px 0;font-weight:650}details{border-top:1.5px solid var(--line);margin-top:26px}
+</style></head><body><main>
+<div id="sign" hidden><b>LISTENING</b><span id="how"></span><div id="level"><i></i></div></div>
+<button id="stop" hidden>Stop listening</button>
+<div id="setup">
+<h1>Side Note demo</h1><p class="soft">This phone listens. The glasses show short facts.</p>
+<label for="code"><h2>Code on the glasses</h2></label>
+<input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="10 letters and numbers" maxlength="14">
+<ul class="links"><li id="l1">Glasses not connected yet</li></ul>
+<h2>Tell the other person first</h2>
+<p>"I'm trying an app that listens to us talk and shows me facts on my glasses. It turns our words into text and keeps nothing. Is that OK with you?"</p>
+<button id="go" class="main">Get ready</button>
+<p id="note" class="soft" role="status">The first time, this downloads about 80 MB. Use Wi-Fi.</p>
+</div>
+<h2 id="wh" hidden>What it heard</h2><div id="words" hidden aria-live="off"></div>
+<h2 id="ch" hidden>Cues</h2><div id="cues"></div>
+<details><summary>Try it without talking</summary>
+<p class="soft">Type a line, as if someone said it.</p>
+<form id="type" class="row"><input id="line" aria-label="A line to try" value="Who directed Interstellar?"><button>Send</button></form></details>
+<details><summary>If listening doesn't work</summary>
+<label for="engine" class="soft">What turns speech into text</label>
+<select id="engine"><option value="own">On this phone (private, 80 MB)</option><option value="built">The browser's own (Apple or Google may get the sound)</option></select></details>
+<details><summary>What leaves this phone</summary>
+<p><strong>Sound:</strong> nothing. The speech model runs on this phone, unless you pick the browser's own above.</p>
+<p><strong>Text:</strong> what was heard goes to the glasses, scrambled with the code. Two free public relays, run by EMQ and the Mosquitto project, pass it on and can't read it.</p>
+<p><strong>Look-ups:</strong> a name or a question goes to Wikipedia and Wikidata.</p>
+<p><strong>Kept:</strong> only the code and your choice above. The words go away when you close this page.</p>
+<p class="soft">The model is Moonshine, downloaded from Hugging Face. The program that runs it comes from jsDelivr.</p></details>
+</main>
+<script type="module">
+import {connect,cleanCode,showCode} from '../link.js';
+import {engine} from './cues.js';
+const $=i=>document.getElementById(i),K='side-note-code',E='side-note-engine',C='side-note-loading';
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+let link=null,linkFor='',relayUp=false,lensAt=0,on=false,ready=false,worker=null,ctx=null,stream=null,node=null,lock=null,rec=null,loaded=()=>{},failed=()=>{};
+const note=t=>$('note').textContent=t;
+const send=m=>link&&link.send(m);
+
+// ---- the glasses ----
+function lamp(){const l=$('l1'),ok=Date.now()-lensAt<25000;l.className=ok?'ok':linkFor?'no':'';l.textContent=ok?'Glasses connected':!linkFor?'Glasses not connected yet':relayUp?'Waiting for the glasses. Open the page on them.':'Connecting'}
+async function pair(){
+ const c=cleanCode($('code').value);if(c.length<10||c===linkFor){if(c.length<10&&link){link.close();link=null;linkFor='';lensAt=0}return lamp()}
+ link?.close();link=null;linkFor=c;lensAt=0;store.set(K,c);
+ const l=await connect(c,m=>{if(m.t==='hi'){lensAt=Date.now();lamp();if(m.ask)send({t:'hi',on})}},up=>{relayUp=up;lamp();if(up)send({t:'hi',on,ask:1})});
+ if(linkFor!==c)return l.close();link=l;send({t:'hi',on,ask:1});lamp();
+}
+$('code').value=(c=>c?showCode(c):'')(cleanCode(store.get(K)));$('code').addEventListener('input',pair);pair();
+setInterval(()=>{send({t:'hi',on});lamp()},10000);
+
+// ---- words and cues ----
+const cues=engine(c=>{
+ if(c.k==='fail'){if(!$('cues').querySelector('.soft'))$('cues').prepend(Object.assign(document.createElement('p'),{className:'soft',textContent:"A look-up didn't go through. Check the connection."}));return}
+ $('cues').querySelector('.soft')?.remove();
+ send({t:'cue',...c});$('ch').hidden=false;
+ const d=document.createElement('div');d.className='cue';
+ for(const[t,x]of[['div',c.q],['strong',c.a],['div',c.d]])if(x)d.append(Object.assign(document.createElement(t),{textContent:x}));
+ $('cues').prepend(d);while($('cues').children.length>20)$('cues').lastChild.remove();
+});
+function heard(text){
+ $('wh').hidden=$('words').hidden=false;$('words').append(Object.assign(document.createElement('p'),{textContent:text}));
+ while($('words').children.length>4)$('words').firstChild.remove();
+ send({t:'words',text});cues.hear(text);
+}
+$('type').addEventListener('submit',e=>{e.preventDefault();const t=$('line').value.trim();if(t){heard(t);$('line').value=''}});
+
+// ---- speech to text ----
+const own=()=>$('engine').value==='own';
+const Rec=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!Rec)$('engine').options[1].disabled=true;
+$('engine').value=store.get(E)==='built'&&Rec?'built':'own';
+if(store.get(C)){store.set(C,null);if(Rec){$('engine').value='built';store.set(E,'built');note("Last time this phone ran out of memory for the private listener, so I switched to the browser's own. Apple or Google may get the sound.")}}
+$('engine').addEventListener('change',()=>{store.set(E,$('engine').value);label();note(own()?'The first time, this downloads about 80 MB. Use Wi-Fi.':'Apple or Google may get the sound with this one.')});
+const label=()=>$('go').textContent=own()&&!ready?'Get ready':'They said yes, start listening';label();
+
+function prepare(){return new Promise((ok,no)=>{
+ loaded=ok;failed=no;store.set(C,1);
+ worker=new Worker('worker.js',{type:'module'});
+ worker.onerror=e=>no(Error(e.message||'The listener did not start'));
+ worker.onmessage=e=>{const m=e.data;
+  if(m.t==='load')note(`Getting the speech model, ${Math.round(m.done/1e6)} of about 66 MB`);
+  if(m.t==='ready'){ready=true;store.set(C,null);loaded()}
+  if(m.t==='text'&&on)heard(m.text);
+  if(m.t==='error'){store.set(C,null);failed(Error(m.text));if(on)stop('The listener stopped: '+m.text)}
+ };
+ worker.postMessage({t:'load'});
+})}
+async function startOwn(){
+ ctx=new(window.AudioContext||window.webkitAudioContext)();ctx.resume();
+ stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true,channelCount:1}});
+ await ctx.audioWorklet.addModule('mic.js');await ctx.resume();
+ node=new AudioWorkletNode(ctx,'mic',{numberOfOutputs:1});const mute=ctx.createGain();mute.gain.value=0;
+ ctx.createMediaStreamSource(stream).connect(node).connect(mute).connect(ctx.destination);
+ stream.getTracks()[0].onended=()=>on&&stop('The microphone stopped. Start again.');
+ node.port.onmessage=e=>{let p=0;for(const x of e.data)p=Math.max(p,Math.abs(x));$('level').firstChild.style.width=Math.min(100,p*160)+'%';worker.postMessage(e.data,[e.data.buffer])};
+}
+function startBuilt(){return new Promise((ok,no)=>{
+ let last=0;rec=new Rec();rec.continuous=true;rec.interimResults=false;rec.lang='en-US';const me=rec;
+ rec.onstart=()=>ok();
+ rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal){let t=e.results[i][0].transcript.trim();if(!t)continue;t=t[0].toUpperCase()+t.slice(1);if(/^(who|what|when|where|how|why|which)\b/i.test(t)&&!/[.?!]$/.test(t))t+='?';heard(t)}};
+ rec.onerror=e=>{if(/not-allowed|service|capture/.test(e.error)){no(Error(e.error));if(on)stop('The browser stopped listening ('+e.error+').')}};
+ rec.onend=()=>{if(!on||me!==rec)return;const t=Date.now(),wait=t-last<1500?1500:200;last=t;setTimeout(()=>{if(on&&me===rec)try{me.start()}catch(e){}},wait)};
+ rec.start();
+})}
+async function start(){
+ on=true;
+ try{if(own())await startOwn();else await startBuilt()}
+ catch(e){stop(/NotAllowed|not-allowed/.test(e.name+e.message)?'The microphone is blocked. Allow it for this page, then try again.':"Listening didn't start: "+e.message);return}
+ $('sign').hidden=$('stop').hidden=false;$('setup').hidden=true;$('level').hidden=!own();$('how').textContent=own()?'Turning speech into text on this phone. No sound is saved or sent.':'Turning speech into text. Apple or Google may get the sound.';scrollTo(0,0);
+ send({t:'state',on:true});keep();
+}
+function stop(why){
+ on=false;worker?.postMessage({t:'stop'});stream?.getTracks().forEach(t=>t.stop());stream=null;ctx?.close().catch(()=>{});ctx=null;node=null;
+ const r=rec;rec=null;try{r?.stop()}catch(e){}lock?.release().catch(()=>{});lock=null;cues.clear();
+ $('sign').hidden=$('stop').hidden=true;$('setup').hidden=false;$('words').replaceChildren();$('words').hidden=$('wh').hidden=true;label();
+ note(typeof why==='string'?why:'Stopped. The words are cleared.');send({t:'state',on:false});
+}
+const keep=async()=>{try{lock=await navigator.wakeLock.request('screen')}catch(e){}};
+$('stop').addEventListener('click',()=>stop());
+$('go').addEventListener('click',async()=>{
+ if(own()&&!ready){
+  $('go').disabled=true;note('Getting the speech model');
+  try{await prepare();note('Ready. Next time this is quick.')}catch(e){worker?.terminate();worker=null;note("It didn't load: "+e.message)}
+  $('go').disabled=false;label();return;
+ }
+ $('go').disabled=true;await start();$('go').disabled=false;
+});
+// A hidden page must not keep listening. Phones stop the sound anyway when the screen locks.
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(on)stop('Listening stopped because the page was hidden. Keep it open and the screen on.')}else{link?.redial();send({t:'hi',on,ask:1})}});
+addEventListener('pagehide',()=>{store.set(C,null);if(on)stop()});
+if(!navigator.mediaDevices||!crypto.subtle)note('This page needs a secure address (https) and a microphone.');
+</script></body></html>

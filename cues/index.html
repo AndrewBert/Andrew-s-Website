@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Side Note demo, on the glasses</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="application-name" content="Side Note">
+<meta name="description" content="Short private cues during a conversation, for display glasses">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#14161c;color:#f3f1ea;font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,textarea{font:inherit;color:inherit}button{cursor:pointer}
+main{max-width:520px;margin:0 auto;padding:22px 18px 40px}
+h1{font-size:27px;line-height:1.15;margin:0 0 8px;font-weight:700}
+.jump{display:block;background:#c9f26b;color:#101304;font-weight:700;font-size:20px;text-align:center;text-decoration:none;padding:16px;border-radius:14px;margin:18px 0}
+#view{aspect-ratio:1;border-radius:22px;overflow:hidden;background:#000;margin:20px 0 10px}
+
+/* The lens. 1cqw is 6 px on the 600 px display. Black shows as clear. */
+#lens{container-type:size;height:100%;color:#fff}
+.app{height:100%;display:flex;flex-direction:column;padding:4cqw;background:#000;font-size:5.4cqw;line-height:1.25;font-weight:500}
+.top{display:flex;align-items:center;gap:2cqw;font-size:4.4cqw;font-weight:600;color:#b9bfae;min-height:6cqw}
+.top i{width:2.6cqw;height:2.6cqw;border-radius:50%;background:#7a7f73;flex:none}.top.on i{background:#c9f26b}.top.bad i{background:#ff9d6b}
+#mid{flex:1;display:flex;flex-direction:column;justify-content:center;overflow:hidden;padding:2cqw 0}
+#mid p{margin:0}
+.q{color:#b9bfae;font-size:4.9cqw;margin-bottom:1.5cqw!important}
+.a{color:#c9f26b;font-size:10.5cqw;line-height:1.06;font-weight:700;overflow-wrap:anywhere}.a.mid{font-size:8cqw}.a.sm{font-size:6.4cqw}
+.d{margin-top:2cqw!important;font-size:5.4cqw}
+.code{font-size:17cqw;font-weight:700;letter-spacing:.06em;color:#c9f26b;line-height:1.15}
+#words{height:12.5cqw;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;font-size:5cqw;color:#dfe3d6}
+#words[hidden]{display:none}
+#box{width:100%;height:30cqw;margin-top:3cqw;background:#000;border:.6cqw solid #b9bfae;border-radius:3cqw;padding:2.4cqw;font-size:5.4cqw;line-height:1.25;resize:none}
+.acts{display:flex;gap:2.4cqw;padding-top:3cqw}
+.acts button{flex:1 1 auto;min-height:13cqw;border:.6cqw solid #6d7265;border-radius:3.4cqw;background:#000;font-size:5cqw;font-weight:650;padding:0 1.6cqw;white-space:nowrap}
+.acts button[hidden]{display:none}
+.acts button:focus,#box:focus{outline:0;border-color:#c9f26b;box-shadow:0 0 0 .6cqw #c9f26b}
+.glasses,.glasses body{background:#000;overflow:hidden}
+.glasses .shell{display:none}
+.glasses #view{position:fixed;inset:0;margin:0;border-radius:0;aspect-ratio:auto}
+.glasses main{padding:0}
+</style></head><body>
+<main>
+<div class="shell"><h1>This page is for the glasses</h1>
+<p>Add its address as a shortcut in the Meta AI app. The phone does the listening, on its own page.</p>
+<a class="jump" href="listen/">Open the phone page</a></div>
+<div id="view"><div id="lens"><div class="app">
+<div class="top" id="top"><i></i><span id="state">Starting</span></div>
+<div id="mid" aria-live="polite"></div>
+<div id="words" hidden></div>
+<div class="acts"><button id="b1"></button><button id="b2"></button><button id="b3"></button></div>
+</div></div></div>
+<p class="shell">Above is what the lens shows.</p>
+</main>
+<script type="module">
+import {connect,newCode,cleanCode} from './link.js';
+const $=i=>document.getElementById(i),root=document.documentElement,KEY='side-note-code';
+const onGlasses=()=>location.hash==='#lens'||matchMedia('(min-width:300px) and (min-aspect-ratio:4/5) and (max-aspect-ratio:5/4)').matches;
+const fit=()=>root.classList.toggle('glasses',onGlasses());fit();addEventListener('resize',fit);addEventListener('hashchange',fit);
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+
+let code=cleanCode(store.get(KEY));if(code.length<10){code=newCode();store.set(KEY,code)}
+let link=null,relayUp=false,phoneAt=0,phoneOn=false,met=false,screen='main',captions=true,cues=[],back=0,fade=0,words=[],recent=0;
+const btn=[$('b1'),$('b2'),$('b3')],todo=new Map();
+const set=(b,label,f)=>{b.hidden=!label;b.textContent=label||'';todo.set(b,f)};
+const el=(c,t)=>{const p=document.createElement('p');p.className=c;p.textContent=t;return p};
+const near=()=>Date.now()-phoneAt<25000;
+
+function status(){
+ const on=near()&&phoneOn;
+ $('top').className='top '+(on?'on':near()||!relayUp&&!met?'':'bad');
+ $('state').textContent=screen==='mic'?'Glasses mic check':on?'Phone is listening':near()?'Phone ready, not listening':!relayUp?'Connecting':met?'Phone not connected':'Pair with the phone';
+}
+function draw(){
+ const mid=$('mid');status();
+ $('words').hidden=screen!=='main'||!captions||!met;
+ if(screen==='mic'){
+  if(!$('box')){
+   const t=document.createElement('textarea');t.id='box';t.setAttribute('aria-label','What the glasses hear');t.placeholder='Pinch here, pick voice, talk';
+   mid.replaceChildren(el('d','Pinch the box and use voice. First you say a line, then the other person does. The words that appear are what the glasses heard.'),t);
+  }
+  set(btn[0],'Done',()=>{screen='main';mid.replaceChildren();draw();btn[0].focus()});set(btn[1],'Clear',()=>{$('box').value=''});set(btn[2]);return;
+ }
+ if(!met){
+  mid.replaceChildren(el('q','Type this code on the phone page:'),el('code',code.slice(0,5)),el('code',code.slice(5)));
+  set(btn[0],'Mic check',mic);set(btn[1]);set(btn[2]);return;
+ }
+ const c=cues[cues.length-1-back],show=c&&(back||Date.now()<fade);
+ if(show){const a=el('a'+(c.a.length>44?' sm':c.a.length>20?' mid':''),c.a);mid.replaceChildren(...[c.q&&el('q',c.q),a,c.d&&el('d',c.d)].filter(Boolean))}
+ else mid.replaceChildren();
+ set(btn[0],show?'Hide':'Last cue',()=>{if(show){back=0;fade=0}else if(cues.length){back=0;fade=Date.now()+20000}draw()});
+ set(btn[1],captions?'Words off':'Words on',()=>{captions=!captions;draw()});
+ set(btn[2],'Mic check',mic);
+ $('words').replaceChildren(...words.slice(-3).map(t=>el('',t)));
+}
+function mic(){screen='mic';$('mid').replaceChildren();draw();btn[0].focus()}
+function take(m){
+ phoneAt=Date.now();
+ if(m.t==='hi'||m.t==='state'){phoneOn=!!m.on;if(!met){met=true;draw()}status();if(m.t==='hi'&&m.ask)link.send({t:'hi'})}
+ if(m.t==='words'){phoneOn=true;words.push(String(m.text).slice(0,300));words=words.slice(-3);recent=Date.now();if(screen==='main')draw()}
+ if(m.t==='cue'){cues.push({q:String(m.q||'').slice(0,90),a:String(m.a||'').slice(0,90),d:String(m.d||'').slice(0,150)});cues=cues.slice(-20);back=0;fade=Date.now()+15000;if(screen==='main')draw()}
+}
+// The words clear after a while, and nothing here is ever written to storage except the pairing code.
+setInterval(()=>{const old=recent&&Date.now()-recent>20000;if(old){words=[];recent=0}if(fade&&Date.now()>fade){fade=0;if(screen==='main')draw()}else if(old&&screen==='main')draw();else status()},1000);
+for(const b of btn)b.addEventListener('click',()=>todo.get(b)?.());
+addEventListener('keydown',e=>{
+ const d={ArrowLeft:-1,ArrowRight:1}[e.key],b=btn.filter(x=>!x.hidden),i=b.indexOf(document.activeElement);
+ if(d&&i>=0){const n=b[i+d];const was=b[i];setTimeout(()=>{if(n&&document.activeElement===was)n.focus()},40)}
+ else if(root.classList.contains('glasses')&&i<0&&document.activeElement===document.body&&/^(Arrow|Enter)/.test(e.key)){e.preventDefault();b[0].focus()}
+});
+draw();if(root.classList.contains('glasses'))for(const t of[0,250,800])setTimeout(()=>{if(document.activeElement===document.body)btn[0].focus()},t);
+if(!crypto.subtle)$('state').textContent='This page needs https';
+else{link=await connect(code,take,up=>{relayUp=up;if(up)link?.send({t:'hi',ask:1});status()});link.send({t:'hi',ask:1});setInterval(()=>link.send({t:'hi'}),10000)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){link?.redial();link?.send({t:'hi',ask:1})}});
+</script></body></html>
