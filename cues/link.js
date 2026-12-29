@@ -2,7 +2,7 @@
 // Each message is encrypted in the browser with a key made from the pairing
 // code, then passed on by two free public MQTT relays. The relays see only
 // scrambled bytes, and they are asked to keep nothing (QoS 0, not retained).
-export const RELAYS=['wss://broker.emqx.io:8084/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+export const RELAYS=['wss://mqtt.eclipseprojects.io:443/mqtt','wss://broker.emqx.io:8084/mqtt'];
 const LETTERS='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',enc=new TextEncoder(),dec=new TextDecoder();
 export const newCode=()=>[...crypto.getRandomValues(new Uint8Array(10))].map(b=>LETTERS[b&31]).join('');
 export const cleanCode=t=>[...String(t||'').toUpperCase()].filter(c=>LETTERS.includes(c)).join('').slice(0,10);

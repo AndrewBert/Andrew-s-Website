@@ -2,7 +2,7 @@
 // questions and names with patterns, then looks them up in Wikipedia and
 // Wikidata. Only the looked-up words leave the phone, never the sound.
 const WIKI='https://en.wikipedia.org/w/api.php?format=json&formatversion=2&origin=*&action=query&redirects=1&generator=search&prop=extracts%7Cdescription%7Cpageprops&exintro=1&explaintext=1&exlimit=max&ppprop=wikibase_item%7Cdisambiguation';
-const DATA='https://www.wikidata.org/w/api.php?format=json&formatversion=2&origin=*&action=wbgetentities&languages=en&props=claims%7Clabels&ids=';
+const DATA='https://www.wikidata.org/w/api.php?format=json&formatversion=2&origin=*&action=wbgetentities&languages=en%7Cmul&props=claims%7Clabels&ids=';
 const E='([^?.!]+)';
 // [pattern, Wikidata property list, word added to the search]
 const FACTS=[
@@ -96,7 +96,7 @@ export async function answer(it,f=fetch){
     if(v[0].type==='wikibase-entityid'){
      const w=[...new Set((prop==='P35'||prop==='P6'||prop==='P169'?v.slice(-1):v.slice(0,3)).map(x=>x.value.id))];
      const l=(await get(f,DATA.replace('claims%7C','')+w.join('%7C'))).entities||{};
-     a=w.map(i=>l[i]?.labels?.en?.value).filter(Boolean).join(', ');
+     a=w.map(i=>(l[i]?.labels?.en||l[i]?.labels?.mul)?.value).filter(Boolean).join(', ');
     }else if(v[0].type==='time'){
      const died=live(e.claims.P570)[0]?.mainsnak.datavalue.value;
      a=it.age?(died&&prop==='P569'?`Died ${year(died)}, at ${age(v[0].value,new Date(died.time.slice(1).replace(/-00/g,'-01')))}`:`${age(v[0].value)}${prop==='P569'?' years old':' years'}`):year(v[0].value);

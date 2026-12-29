@@ -48,7 +48,7 @@ summary{cursor:pointer;padding:12px 0;font-weight:650}details{border-top:1.5px s
 <select id="engine"><option value="own">On this phone (private, 80 MB)</option><option value="built">The browser's own (Apple or Google may get the sound)</option></select></details>
 <details><summary>What leaves this phone</summary>
 <p><strong>Sound:</strong> nothing. The speech model runs on this phone, unless you pick the browser's own above.</p>
-<p><strong>Text:</strong> what was heard goes to the glasses, scrambled with the code. Two free public relays, run by EMQ and the Mosquitto project, pass it on and can't read it.</p>
+<p><strong>Text:</strong> what was heard goes to the glasses, scrambled with the code. Two free public relays, run by the Eclipse Foundation and EMQ, pass it on and can't read it.</p>
 <p><strong>Look-ups:</strong> a name or a question goes to Wikipedia and Wikidata.</p>
 <p><strong>Kept:</strong> only the code and your choice above. The words go away when you close this page.</p>
 <p class="soft">The model is Moonshine, downloaded from Hugging Face. The program that runs it comes from jsDelivr.</p></details>
@@ -56,7 +56,7 @@ summary{cursor:pointer;padding:12px 0;font-weight:650}details{border-top:1.5px s
 <script type="module">
 import {connect,cleanCode,showCode} from '../link.js';
 import {engine} from './cues.js';
-const $=i=>document.getElementById(i),K='side-note-code',E='side-note-engine',C='side-note-loading';
+const $=i=>document.getElementById(i),K='side-note-phone-code',E='side-note-engine',C='side-note-loading';
 const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
 let link=null,linkFor='',relayUp=false,lensAt=0,on=false,ready=false,worker=null,ctx=null,stream=null,node=null,lock=null,rec=null,loaded=()=>{},failed=()=>{};
 const note=t=>$('note').textContent=t;
