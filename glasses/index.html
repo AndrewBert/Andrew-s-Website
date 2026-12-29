@@ -76,10 +76,10 @@ const left=()=>timer?Math.max(0,Math.ceil((timer.end-Date.now())/1000)):0;
 const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 const say=t=>{try{speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t))}catch(e){}};
 
-// The three buttons are made once and never replaced. If they were rebuilt on
-// each step, the glasses would lose the selection. Order: extra, Back, Next.
-lens.innerHTML='<div class="app"><div id="main"></div><div class="acts"><button id="extra"></button><button id="back"></button><button id="next" class="go"></button></div></div>';
-const btns=[$('extra'),$('back'),$('next')],[extra,backB,next]=btns;
+// The four buttons are made once and never replaced. If they were rebuilt on
+// each step, the glasses would lose the selection. Order: extra, Reset, Back, Next.
+lens.innerHTML='<div class="app"><div id="main"></div><div class="acts"><button id="extra"></button><button id="reset"></button><button id="back"></button><button id="next" class="go"></button></div></div>';
+const btns=[$('extra'),$('reset'),$('back'),$('next')],[extra,resetB,backB,next]=btns;
 let mark=next;const acts=new Map();
 const pick=b=>{mark=b;for(const x of btns)x.classList.toggle('on',x===b)};
 const held=()=>btns.includes(document.activeElement);
@@ -89,7 +89,7 @@ const set=(b,label,f)=>{b.hidden=!label;b.textContent=label||'';acts.set(b,f)};
 // Draws the screen. keep: leave the selection where it is.
 function draw(keep){
  const l=left(),T=R&&timer&&(l||at===timer.step+1)?`<span class="chip">${l?mmss(l):"Time's up"}</span>`:'';
- let h;
+ let h;set(resetB);
  if(at===WAIT){
   h=`<div class="top"><span>Cook</span></div><h2 style="margin-top:20cqw">${trouble?'No recipe yet':'Getting the recipe'}</h2><p>${trouble}</p>`;
   set(extra);set(backB);set(next,trouble?'Try again':'Wait',()=>{trouble='';draw();load()});
@@ -109,7 +109,9 @@ function draw(keep){
   const s=R.steps[at],mine=timer&&timer.step===at&&l,min=Number(s.minutes)||0;
   h=`<div class="top"><span>Step ${at+1} of ${N}</span><span id="chip">${mine?'':T}</span></div><div class="bar">${R.steps.map((_,j)=>`<i class="${j<at?'d':j===at?'c':''}"></i>`).join('')}</div><h2>${esc(s.title)}</h2><p class="amt">${amounts(s.amounts)}</p>`
   +(mine?`<div class="clock" id="clock">${mmss(l)}</div><p>Opens the next step when it ends.</p>`:`<p>${esc(s.do)}</p>`);
-  set(extra,mine?'+1 min':'',()=>{timer.end+=6e4;save();draw(true)});
+  // Reset puts the step back to Start. Skip goes on without a timer.
+  if(mine)set(extra,'+1 min',()=>{timer.end+=6e4;save();draw(true)});else set(extra,min?'Skip':'',()=>go(at+1));
+  set(resetB,mine?'Reset':'',()=>{timer=null;save();draw()});
   set(backB,'Back',()=>at?go(at-1):home());
   if(min&&!mine)set(next,`Start ${mmss(min*60)}`,startTimer);else set(next,at===N-1?'Done':'Next',()=>go(at+1));
  }

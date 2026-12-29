@@ -24,6 +24,7 @@ Open the shortcut on the glasses. The page reads the recipe each time it opens, 
 
 - On the first screen, a new recipe shows up by itself.
 - In the middle of another recipe, the new one waits. It shows after the glasses' Back gesture, or after 30 minutes with no pinch and no timer.
+- On a step with a timer, **Start** is already selected, and **Skip** goes on without the timer. While a timer runs, **Next** is selected, and **Reset** stops the timer and brings Start back.
 - A change to the page itself (`index.html`) can take 10 minutes more. For that, use Restart in the glasses' web app menu.
 
 ## Format
