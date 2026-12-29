@@ -21,7 +21,7 @@ button{font:inherit;color:inherit;cursor:pointer}[hidden]{display:none!important
 .nums small{font-size:5.4cqw;font-weight:600}.nums #film{font-size:4.2cqw;margin-left:auto;color:#ffe58a}
 .big{font-size:32cqw;line-height:1;font-weight:800;color:#ffd84d;font-variant-numeric:tabular-nums;margin:3cqw 0}
 .list{margin:2cqw 0 0;padding:0;list-style:none;font-size:5.6cqw;line-height:1.25}
-.tight{font-size:4.6cqw;margin:0}.tight li{padding:.5cqw 0!important}.list li{display:flex;justify-content:space-between;gap:3cqw;padding:1.1cqw 0}.list b{color:#ffd84d;white-space:nowrap}
+.two{display:flex;gap:9cqw;font-size:5cqw;line-height:1}.two b{display:block;font-size:17cqw;color:#ffd84d}.tight{font-size:4.6cqw;margin:0}.tight li{padding:.5cqw 0!important}.list li{display:flex;justify-content:space-between;gap:3cqw;padding:1.1cqw 0}.list b{color:#ffd84d;white-space:nowrap}
 .acts{margin-top:auto;display:flex;gap:2cqw;padding-top:1.6cqw}
 .acts button{flex:1 1 auto;min-height:13cqw;border:.7cqw solid #ffe58a;border-radius:3cqw;background:#000;font-size:5.6cqw;font-weight:700;padding:0 1.2cqw;white-space:nowrap}
 .acts .go{flex:1.6 1 auto}.acts button:focus{outline:0}.acts .on{background:#fff;color:#000;border-color:#fff}
@@ -45,14 +45,14 @@ section h3{font-size:21px;margin:26px 0 6px}ul{padding-left:22px;margin:0}a{colo
 </main>
 <script>{
 // The workout is in plan.json. A new id starts a new workout. It holds no weights.
-const VERSION=7; // add one with every change, so open glasses load it by themselves
+const VERSION=7; // add one here and in version.txt with every change, so open glasses load it by themselves
 const $=i=>document.getElementById(i),lens=$('lens'),root=document.documentElement,KEY='lift-place-1';
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 const say=t=>{try{speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t))}catch(e){}};
 const onGlasses=()=>location.hash==='#lens'||matchMedia('(min-width:300px) and (min-aspect-ratio:4/5) and (max-aspect-ratio:5/4)').matches;
 const glasses=()=>root.classList.contains('glasses');
-let P=null,flat=[],trouble='',run=null,scr='wait',view=0,note='',quiet=0,last=0;
+let offline=false,P=null,flat=[],trouble='',run=null,scr='wait',view=0,note='',quiet=0,last=0;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(run))}catch(e){}};
 const cur=()=>flat[Math.min(run?run.done:0,flat.length-1)];
 const left=()=>run&&run.restEnd?Math.max(0,Math.ceil((run.restEnd-Date.now())/1000)):0;
@@ -71,15 +71,17 @@ const buttons=(list,main=list.length-1)=>{btns.forEach((b,i)=>{const x=list[i-(4
 let yt=null,ytReady=false,want='',apiAsked=false,failed=new Set(),state=-1,since=0,tries=0,loud=false,first0='';
 const playing=()=>state===1;
 const cue=()=>{if(!ytReady||!want)return;try{if(yt.lifted!==want){yt.lifted=want;yt.loadVideoById(want)}loud||yt.mute();yt.playVideo()}catch(e){}};
-const askApi=()=>{if(apiAsked)return;apiAsked=true;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{apiAsked=false;s.remove();note='No connection to YouTube';draw(true)};document.head.append(s)};
+const askApi=()=>{if(apiAsked||noYT)return;apiAsked=true;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{apiAsked=false;s.remove();note='No connection to YouTube';draw(true)};document.head.append(s)};
 self.onYouTubeIframeAPIReady=()=>make();
+let noYT=false; // true while the video check measures downloads
+const dropYT=()=>{try{if(yt)yt.destroy()}catch(e){}yt=null;ytReady=false;state=-1;hold.replaceChildren()};
 const make=()=>{
- const id=want||first0;if(yt||!id||!self.YT||!YT.Player)return;
+ const id=want||first0;if(yt||noYT||!id||!self.YT||!YT.Player)return;
  let h=$('ythold');if(!h){h=document.createElement('div');h.id='ythold';hold.replaceChildren(h)}
  yt=new YT.Player(h,{width:'100%',height:'100%',videoId:id,
   playerVars:{autoplay:want?1:0,mute:1,playsinline:1,controls:0,rel:0,disablekb:1,fs:0,iv_load_policy:3,origin:location.origin},
   events:{onReady:()=>{ytReady=true;yt.lifted=id;yt.getIframe().tabIndex=-1;tries=0;cue();refocus()},
-   onStateChange:e=>{state=e.data;if(state===0&&want){yt.seekTo(0);yt.playVideo()}if(state===1){if(!want)yt.pauseVideo();else if(note){note='';draw(true)}}status();refocus()},
+   onStateChange:e=>{if(e.data!==state)stalled=e.data===3?performance.now():0;state=e.data;if(state===0&&want){yt.seekTo(0);yt.playVideo()}if(state===1){if(!want)yt.pauseVideo();else if(note){note='';draw(true)}}status();refocus()},
    onError:e=>{if(!want){yt.lifted='';return}failed.add(yt.lifted);state=-1;note='YouTube error '+e.data;
     if(scr==='set'){const o=cur().ex.views.findIndex(x=>!failed.has(x.yt));if(o>=0)view=o;else note='No video for this one'}draw(true)}}});
 };
@@ -87,12 +89,14 @@ const make=()=>{
 const nudge=()=>{if(!want||!ytReady||playing()||state===3||++tries>12)return;if(tries===5)louder();cue()};
 const louder=()=>{if(location.hash==='#lens')return;loud=true;try{yt.unMute();yt.setVolume(5)}catch(e){}};
 const byPinch=()=>{hold.hidden=false;still.hidden=true;louder();tries=0;cue()}; // inside the pinch itself
+let stalled=0; // when the player began to wait for data
+const waiting=()=>state===3&&!!stalled&&performance.now()-stalled>12000;
 const stuck=()=>!!want&&ytReady&&!playing()&&state!==3&&tries>7;
 const secs=()=>Math.round((performance.now()-since)/1000);
 const status=()=>{const p=$('film');if(!p)return;p.textContent=!want||playing()?'':stuck()?'Not started':`Loading ${secs()} s`;
  if(scr==='set'&&stuck()!==wasStuck){wasStuck=stuck();draw(true)}};
 // Until the player is ready, or if it will not start, three pictures that YouTube makes from the same video take turns.
-const frames=()=>{const on=!!want&&!check&&!playing()&&(!ytReady||stuck());still.hidden=!on;if(want&&!check)hold.hidden=on;
+const frames=()=>{const on=!!want&&!check&&!playing()&&(!ytReady||stuck()||waiting());still.hidden=!on;if(want&&!check)hold.hidden=on;
  if(on)still.src=`https://i.ytimg.com/vi/${want}/hq${Math.floor(performance.now()/1200)%3+1}.jpg`};
 let wasStuck=false;
 const film=id=>{ // id: a YouTube id, or nothing
@@ -104,47 +108,64 @@ const film=id=>{ // id: a YouTube id, or nothing
 // ?yt=ID tries another video in the first test, to see if it may play here.
 const asked=new URLSearchParams(location.search).get('yt');
 const TESTID=/^[\w-]{11}$/.test(asked||'')?asked:'jHMkcYbECkA';
-// The video check runs by itself and ends in one code he can read out, a number for each way:
-// 1 plays, 2 refused without a pinch, 3 error, 4 nothing arrives, 5 arrives but does not start, 6 the player never came, 7 not possible here.
-const SAYS=['','plays','refused','error','nothing arrives','does not start','no player','not possible'];
+// The video check runs by itself. A bad connection is said first, so it is never read as a video problem.
+// With a good one it ends in two numbers he can read out, the result and the speed:
+// 1 YouTube plays. 2 downloaded video plays, YouTube does not. 4 downloads work, video does not play. 6 only the clips inside the page play.
+// The two clips inside the page need no download at all.
+const INSIDE=[['MP4','data:video/mp4;base64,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wQgtxCx3whcIfCHzQAAAACBBmjsD/B1gLDiF8BYe/OsYd7vz8ZgLDd+fjK4Q+EPngAAAAMBBiJAf4jFAAESuOAAIX0cAAQSb777777777777776666666666666666666666666666666666666666/j4f4Kwa4oBxCAaGhQkmRJM7be18eH/gqgZcRiSZ7fTBrXXXXXXXXXXXXM4oABeOBjm1p6euuuuuuuuuuuvD/gGAQVAyEE5OIEyIEzpptCfw+P4KoBy8QJnp0wV1111111111110tLS11111111111111111111111111111111111114AAADDQYiUG+IxQABDjjgACEpHAAEDW+++++++++++++++uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuv//hwWAw4oBgVZsc6eWJ/cWvOaEwv51v4h//BVEEkVDPZwsTetMGNdddddddddddPMzCgD/aPT09ddddddddddf8P+DBUCoA7wq94tcY7TJTOmm14f4/YKoufwv79MFddddddddddddLS0tLXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXgAAAAyUGImBviMUAAQ444AAhKRwABA1vvvvvvvvvvvvvvvrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr/xw/grBdwYJIAPIMFmHvjyZJdztvOq94+Pw0CzxJUmsMvpM3OqYL6666666666665mCpU8QwUx8fMwtsphmuuuuuuuuuuuvh/wwCCoFnQruaX44TL6bX+Hj4IFSNYWblE+rpgvrrrrrrrrrrrrtbW1rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrwAAAAMBBiJwb4jFAAEOOOAAISkcAAQNb77777777777777666666666666666666666666666666666666/j4f4KwYYoBxCAaGhQkmRJM7be0fx4f+CqBhcRiSZ7fTBXXXXXXXXXXXXXMzCgDHMfaPT09dddddddddddeH/AMAgqBcIJycQJkQJnTTaL+Hx/BVAOXiBM9OmCuuuuuuuuuuuuulpaWuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvAAAADcQYigG+IxQABDjjgACEpHAAEDW++5b777777777776666666666666666666666666666666666/+Ph4LAZYMEkGBRM2CZVppJuW54C0HQ+BlhxIghKNPlMlM9r/4f2CsOYkqZ6EXNsnbnkhUGddXXXXXXXXXXMwa01PXM9JUGdddddddddddf4f8AgqBcsKbkgXaaeFMWguGgywnQ/628xkxlrh/w+wVDn4fovPCmCeuuuuuuuuuuulpaW1rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrwAAAClBmpiQN8GWAsOIXwFh5PPLn4ugCwf16pPP5+LruTz+fi77P5+M+EPj4AAAAB1BmqigO8GOA5uMX/d/nWN/Oud8/G/iF3f5+NrgwgAAABpBmriwN8GJ/a/1+Aocaf6488vXCPwh8IfHQAAAAOJliIEAj4jFAAEXWOAAIfkcAAQZ7777777777777776666666666666666666666666666666666/+Ph4LAZ4MEkGBRM2CZVppJuW54HTXI2haC4fZZU08pkpn/4f2CsMYkqZ6EXNsnbnkhUGNS1E111111111zMFtNMwY2pFmYJvJTBHUtdddXXXXXXX+H/AIKgZLCm5IF2mnhTOiLGi0Gw0Mt/tt5jJjMP+H2CodXD9F54UwS1LXXXV1111110trS2tdddddddddddddddddddddddddddddddddddddddddeAAAAIEGaHA/wSH4865+oCB7B/4w/n6+d4w/n6ELsBo+NPwWwAAAAGUGaKgP8Gp18BY8QvgLHGn4QPPCPwh8IfFwAAAAgQZo7A/wbHXwFjxC4xZ1ngLHGH4QP36HejhCHwj8IfEwAAAAcQZpJAP8G8n30IXwFDjD+fo753jD+foQvgKHBtAAAABhBmllA/wc3+AseIXwFjjT8IXwjfCHwh88AAAAbQZppgO8HR18BY8QuIXwFjjD8IH4Rk4Q+EPmgAAAAG0GaecDfB2de/wFjxC+AscYfl+LPwj8IfCHywA=='],['WebM','data:video/webm;base64,GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQJChYECGFOAZwEAAAAAAAQjEU2bdLpNu4tTq4QVSalmU6yBoU27i1OrhBZUrmtTrIHGTbuMU6uEElTDZ1OsggENTbuMU6uEHFO7a1OsggQN7AEAAAAAAABZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVSalmoCrXsYMPQkBNgIRMYXZmV0GETGF2ZkSJiECfQAAAAAAAFlSua8KuAQAAAAAAADnXgQFzxYgAAAAAAAAAAZyBACK1nIN1bmSIgQCGhVZfVlA5g4EBI+ODhAX14QDgirCCAQC6gZCagQISVMNn1HNz0WPAi2PFiAAAAAAAAAABZ8icRaOHRU5DT0RFUkSHj0xhdmMgbGlidnB4LXZwOWfIoUWjiERVUkFUSU9ORIeTMDA6MDA6MDIuMDAwMDAwMDAwAB9DtnVCoeeBAKPUgQAAgIJJg0IAD/AI9gA4JBwYxgAAkGIMQ69o7RgAAGaVZOptu+8Wpf/XPeSZ//1oFP/5TQtWi/NSe90aHp/Gt7dd2RAf9rXXc3Z0rpncO3iMOGfgo7GBAGQAhgBAkpwgVoAAA3AAAFplQ4Cy47gzD16mj6qe6m5RHXd44afaP+Z93b0l7aUwo5yBAMgAhgBAkpwgVYAAAyAAAFqNhgbAU95W8T5Ao5qBASwAhgBAkpwgVoAAA2AAAFp7YfHHdba5gKOhgQGQAIYAQJKcMFQgAAMgAABa+1W5PIsk5CCm+VflVIIAo5mBAfQAhgBAkpxAVoAAAyAAAFuhnnaDDa3go5mBAlgAhgBAkpxAVYAAAyAAAFuhlWMikwNoo5iBArwAhgBAkpxAVoAAAyAAAFtLbjxZwACjoIEDIACGAECSnEBRwAADIAAAYA5AB+izykTAgiZAQNoAo5eBA4QAhgBAkpxAVoAAAyAAAFozt1cKQKOYgQPoAIYAwJKcQFHAAAMgAABgaPP15vAAo7OBBEwAhgBAkpxAVoAAA2AAAHpI/yvYFveO27gGeUw6sA+NuAs8+k47ViNjhYCEjPG8mXijm4EEsACGAECSjEBUIAADIAAAYHr1T+/tLBEVgKObgQUUAIYAQJKMQFaAAAMgAABrYTKzE3iwOZVgo5iBBXgAhgBAkoxAVYAAAyAAAFtLbjxZwACjmIEF3ACGAECSjEBWgAADIAAAW0tuPFnAAKOfgQZAAIYAQJKMQFHAAAMgAABccPv4VlPQTSrP00fSAKOZgQakAIYAQJKMQFaAAAMgAABak6kZlq7sAKOYgQcIAIYAQJKMQFWAAAMgAABaeE48WcAAo5iBB2wAhgBAkoxAVoAAAyAAAFq9Rp5icYAcU7trkbuPs4EAt4r3gQHxggFm8IED']];
+const RESULT={1:'YouTube plays here',2:'Video plays, YouTube does not',4:'Video does not play here',6:'Only built-in clips play'};
 let check=null;
 const nap=ms=>new Promise(f=>setTimeout(f,ms));
 const watch=async(ms,src)=>{ // play a file and see if the picture moves. The first play() happens inside the pinch.
  let no='';hold.hidden=still.hidden=true;clip.hidden=vid.hidden=false;clip.src=src;const p=clip.play();p&&p.catch(e=>no=e.name);
- for(let k=0;k<ms/250;k++){await nap(250);if(clip.error)return 3;if(no==='NotAllowedError')return 2;if(clip.currentTime>.4)return 1}
- return clip.readyState?5:4};
-const got={};
-const load1=async f=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);try{const a=await fetch(f+'?t='+Date.now(),{signal:c.signal,cache:'no-store'});if(!a.ok)throw 0;return got[f]=await a.arrayBuffer()}finally{clearTimeout(t)}};
-const whole=f=>got[f]?watch(8000,URL.createObjectURL(new Blob([got[f]],{type:'video/'+f.split('.')[1]}))):4;
-const pieces=()=>{const T='video/webm; codecs="vp9"';if(!got['clip.webm'])return 4;if(!self.MediaSource||!MediaSource.isTypeSupported(T))return 7;
- const m=new MediaSource();m.onsourceopen=()=>{try{const b=m.addSourceBuffer(T);b.onupdateend=()=>{try{m.endOfStream()}catch(e){}};b.appendBuffer(got['clip.webm'])}catch(e){}};return watch(8000,URL.createObjectURL(m))};
-const tryYT=async()=>{clip.hidden=still.hidden=true;hold.hidden=false;want='';film(TESTID);note='';
- for(let k=0;k<160;k++){await nap(250);if(playing())return 1;if(note)return 3}return ytReady?state===3?4:5:6};
-const WAYS=[['Straight from the web',()=>watch(8000,'clip.mp4')],['Downloaded MP4',()=>whole('clip.mp4')],['Downloaded WebM',()=>whole('clip.webm')],['In pieces',pieces],['YouTube',tryYT]];
+ for(let k=0;k<ms/250;k++){await nap(250);if(clip.error)return'error '+clip.error.code;if(no==='NotAllowedError')return'refused';if(clip.currentTime>.4)return'plays'}
+ return clip.readyState?'does not start':'stuck'};
+const kb=n=>(n/1000).toFixed(n<9950?1:0);
+const pull=async(me,f,limit)=>{ // download with progress. Gives {n,of,ms,why,data}
+ const c=new AbortController(),t=setTimeout(()=>c.abort(),limit*1000),z=performance.now(),d={n:0,of:0,ms:0,why:'',data:null},parts=[];me.d=d;
+ try{const a=await fetch(f+'?t='+Date.now(),{signal:c.signal,cache:'no-store'});if(!a.ok)throw{name:'HTTP '+a.status};d.of=+a.headers.get('content-length')||0;
+  const rd=a.body.getReader();for(;;){const x=await rd.read();if(x.done)break;parts.push(x.value);d.n+=x.value.length;d.ms=performance.now()-z}d.data=new Blob(parts,{type:'video/mp4'})}
+ catch(e){d.why=c.signal.aborted?'timeout':e.name||'error'}finally{clearTimeout(t)}
+ d.ms=performance.now()-z;return d};
+const speed=d=>Math.round(d.n*8/Math.max(1,d.ms));
+const tryYT=async()=>{noYT=false;clip.hidden=still.hidden=true;hold.hidden=false;want='';film(TESTID);note='';
+ for(let k=0;k<240;k++){await nap(250);if(playing())return'plays after '+secs()+' s';if(note)return note.replace('YouTube ','')}return!ytReady?'player not ready':state===3?'only a spinner':'does not start'};
 async function runCheck(){
- const me=check={code:[],now:WAYS[0][0],sec:0};note='';draw(true);
- for(const [i,[name,f]] of WAYS.entries()){
-  me.now=name;draw(true);
-  if(i===1){const t=performance.now();try{await load1('clip.mp4');me.sec=(performance.now()-t)/1000;await load1('clip.webm')}catch(e){}if(check!==me)return}
-  const n=await f();if(check!==me)return;me.code.push(n);
-  if(i<4){clip.pause();clip.removeAttribute('src');clip.load()}
- }
- me.err=note;note='';film('');me.now='';draw();
+ const me=check={now:'Clips inside the page',lines:[],speed:0},off=()=>check!==me,empty=()=>{clip.pause();clip.removeAttribute('src');clip.load()};
+ noYT=true;dropYT();want='';note='';draw(true);
+ const inside=[];for(const [n,u] of INSIDE){const x=await watch(6000,u);if(off())return;inside.push(n+' '+x);empty()}
+ const plays=/plays/.test(inside.join());inside.forEach(x=>me.lines.push(['Built-in '+x.split(' ')[0],x.slice(x.indexOf(' ')+1)]));
+ let got=null,fail=null,play='';
+ for(const [f,size,limit] of[['s10.mp4','8 KB',40],['s60.mp4','53 KB',60],['clip.mp4','255 KB',60]]){
+  if(size==='255 KB'&&me.speed<150)break;
+  me.now='Download, '+size;draw(true);const d=await pull(me,f,limit);if(off())return;me.d=null;if(d.n)me.speed=speed(d);
+  if(!d.data){fail=d;break}
+  got=d;const u=URL.createObjectURL(d.data);play=await watch(8000,u);if(off())return;empty();URL.revokeObjectURL(u)}
+ if(got)me.lines.push(['Download',`${kb(got.n)} KB in ${(got.ms/1000).toFixed(1)} s`]);
+ if(fail)me.lines.push([got?'Then':'Download',`${fail.why} at ${kb(fail.n)} KB`]);
+ if(fail||me.speed<40){ // too little internet to judge video by
+  me.net=fail&&!fail.n&&!got?'No internet':fail&&fail.why!=='timeout'?'The internet dropped':'Almost no internet';note='';film('');me.now='';return draw()}
+ if(got)me.lines.push(['From memory',play]);
+ me.now='YouTube';draw(true);const y=await tryYT();if(off())return;me.lines.push(['YouTube',y]);
+ me.result=/plays/.test(y)?1:play==='plays'?2:plays?6:4;
+ note='';film('');me.now='';draw();
 }
-const endCheck=()=>{check=null;note='';clip.pause();clip.removeAttribute('src');home()};
+const endCheck=()=>{check=null;noYT=false;note='';clip.pause();clip.removeAttribute('src');home()};
 function draw(keep){
  let h='',m,f='';const c=run||P?cur():null,ex=c&&c.ex;
  if(scr==='wait'){h=`<h2>${trouble||'Getting the workout'}</h2>`;m=buttons([[trouble?'Try again':'Wait',()=>{trouble='';draw();load()}]])}
  else if(scr==='home'){
   const mid=run&&run.done;
-  h=`<h2 style="font-size:12cqw">${esc(P.name)}</h2><ul class="list">${P.exercises.map(e=>`<li><span>${esc(e.name)}</span><b>${e.left.length} × ${e.reps.join('–')}</b></li>`).join('')}</ul>`;
-  const l=[['Video check',()=>{check=null;note='';go('test')}]];if(mid)l.push(['Start over',()=>{run=null;begin()}]);l.push([mid?'Carry on':'Start',begin]);m=buttons(l);
+  h=`<div class="top" style="align-items:baseline"><h2 style="font-size:12cqw;color:#fff">${esc(P.name)}</h2><span>v${VERSION}</span></div><ul class="list">${P.exercises.map(e=>`<li><span>${esc(e.name)}</span><b>${e.left.length} × ${e.reps.join('–')}</b></li>`).join('')}</ul>${offline?'<p style="margin-top:3cqw;color:#ffe58a">No internet on your glasses right now, so videos can\'t load.</p>':''}`;
+  const l=[['Video check',()=>{check=null;note='';noYT=true;dropYT();go('test')}]];if(mid)l.push(['Start over',()=>{run=null;begin()}]);l.push([mid?'Carry on':'Start',begin]);m=buttons(l);
  }else if(scr==='test'){
   f=null;const c=check;
-  if(!c){h=`<h2 style="font-size:12cqw">Video check</h2><p>It tries five ways to play a video, by itself. It can take 90 seconds.</p>`;m=buttons([['Back',home],['Run it',runCheck]])}
-  else if(c.now){h=`<div class="top"><span>Way ${c.code.length+1} of 5</span><span id="tick"></span></div><h2>${esc(c.now)}</h2>`;m=buttons([['Stop',endCheck]])}
+  if(!c){h=`<h2 style="font-size:12cqw">Video check</h2><p>It runs by itself for up to 3 minutes. Best when you are not on a call.</p>`;m=buttons([['Back',endCheck],['Run it',runCheck]])}
+  else if(c.now){h=`<div class="top"><span>${esc(c.now)}</span><span id="tick"></span></div>`;m=buttons([['Stop',endCheck]])}
   else{const v=/Chrome\/(\d+)/.exec(navigator.userAgent);
-   h=`<div class="top"><span>Read me this code</span><span>v${VERSION}</span></div><div class="big" style="font-size:19cqw;margin:1cqw 0">${c.code.join(' ')}</div><ul class="list tight">${WAYS.map((w,i)=>`<li><span>${w[0]}</span><b>${SAYS[c.code[i]]}${i===4&&c.err?' '+c.err.replace(/\D/g,''):''}</b></li>`).join('')}<li><span>Download ${c.sec?c.sec.toFixed(1)+' s':'failed'}</span><b>${v?'Chrome '+v[1]:''}${document.hidden?', hidden':''}</b></li></ul>`;
+   const L=[...c.lines,['Speed '+c.speed+' kbit/s',(v?'Chrome '+v[1]:'')+(document.hidden?', hidden':'')]].map(l=>`<li><span>${l[0]}</span><b>${esc(l[1])}</b></li>`).join('');
+   h=c.net?`<div class="top"><span>Video check stopped</span><span>v${VERSION}</span></div><h2>${c.net}</h2><p>Your glasses can't load videos right now. Fix the connection, then run this again.</p><ul class="list tight">${L}</ul>`
+    :`<div class="top"><span>Read me these two numbers</span><span>v${VERSION}</span></div><div class="two"><div>Result<b>${c.result}</b></div><div>Speed<b>${c.speed}</b></div></div><p style="font-weight:700">${RESULT[c.result]}</p><ul class="list tight">${L}</ul>`;
    m=buttons([['Run again',runCheck],['Done',endCheck]])}
  }else if(scr==='set'){
   const v=ex.views[view]||ex.views[0];f=failed.has(v.yt)?'':v.yt;
@@ -177,7 +198,7 @@ const undo=()=>{run.done=Math.max(0,run.done-1);ready()};
 const back=()=>{if(run.done)undo();else home()};
 const setDone=()=>{const e=cur().ex;run.done++;
  if(run.done>=flat.length){run.restEnd=0;save();say('Workout done. Nice work.');show('end')}else{run.restEnd=Date.now()+e.rest*1000;save();show('rest')}};
-addEventListener('popstate',e=>{if(!P)return;if(e.state&&e.state.in){if(scr==='home')begin()}else if(scr!=='home'){check=null;show('home')}});
+addEventListener('popstate',e=>{if(!P)return;if(e.state&&e.state.in){if(scr==='home')begin()}else if(scr!=='home'){check=null;noYT=false;show('home')}});
 try{history.replaceState({},'')}catch(e){}
 
 const press=b=>{const t=performance.now();if(b.hidden||t<quiet||t-last<180)return;last=t;acts.get(b)()};
@@ -196,7 +217,7 @@ for(const t of['focus','pageshow','blur'])addEventListener(t,()=>setTimeout(refo
 setInterval(()=>{
  if(scr==='rest'){const l=left(),c=$('clock');if(!l){quiet=performance.now()+700;ready();const x=cur();say(x.n?`Set ${x.n+1}. ${x.ex.reps.join(' to ')} reps.`:`Next, ${x.ex.name}.`)}else c.textContent=mmss(l)}
  if(scr==='set')status();
- {const k=$('tick');if(k&&check)k.textContent=check.now==='YouTube'?secs()+' s':'working'}
+ {const k=$('tick');if(k&&check)k.textContent=check.now==='YouTube'?secs()+' s':check.d?kb(check.d.n)+' KB in':''}
 },500);
 setInterval(nudge,1000);setInterval(frames,400);
 
@@ -205,18 +226,20 @@ async function load(){
   P=p;flat=p.exercises.flatMap(ex=>ex.left.map((_,n)=>({ex,n})));
   let r=null;try{r=JSON.parse(localStorage.getItem(KEY))}catch(e){}run=r&&r.plan===p.id&&Date.now()-r.at<6*36e5?r:null;
   $('credits').innerHTML=p.exercises.map(e=>`<li>${esc(e.full)}: ${e.views.map((v,i)=>`<a href="https://www.youtube.com/watch?v=${encodeURIComponent(v.yt)}">${esc(v.by==='YouTube'?'second angle':v.by)}</a>`).join(', ')}</li>`).join('');
-  show('home');first0=cur().ex.views[0].yt;askApi();make();
+  show('home');first0=cur().ex.views[0].yt;setTimeout(()=>{if(scr!=='test'){askApi();make()}},6000);
  }catch(e){trouble='The workout did not load. Check the connection.';draw()}
 }
 const fit=()=>{const g=onGlasses(),to=g?document.body:$('view');root.classList.toggle('glasses',g);if(lens.parentNode!==to){to.append(lens);if(scr!=='wait')draw(true)}};
 // Load a newer page by itself, on the first screen only. ?v= in the address gets past the copy the glasses keep.
 let looked=0;
+const online=x=>{if(offline===x){offline=!x;if(scr==='home')draw(true)}};
 const renew=async()=>{
  if(!/^(home|wait)$/.test(scr)||performance.now()-looked<5000&&looked)return;looked=performance.now();
- try{const a=await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}),n=+(/VERSION=(\d+)/.exec(a.ok?await a.text():'')||[])[1],u=new URL(location);
-  if(n>VERSION&&+u.searchParams.get('v')!==n&&/^(home|wait)$/.test(scr)){u.searchParams.set('v',n);location.replace(u)}}catch(e){}
+ const c=new AbortController(),t=setTimeout(()=>c.abort(),10000);
+ try{const a=await fetch('version.txt?t='+Date.now(),{cache:'no-store',signal:c.signal}),n=a.ok?+await a.text():0,u=new URL(location);
+  if(n>VERSION&&+u.searchParams.get('v')!==n&&/^(home|wait)$/.test(scr)){u.searchParams.set('v',n);location.replace(u)}online(true)}catch(e){online(false)}finally{clearTimeout(t)}
 };
-document.addEventListener('visibilitychange',()=>document.hidden||renew());addEventListener('pageshow',renew);setInterval(renew,3e5);
+document.addEventListener('visibilitychange',()=>document.hidden||renew());addEventListener('pageshow',renew);setInterval(renew,3e5);setInterval(()=>offline&&renew(),8000);
 addEventListener('resize',fit);addEventListener('hashchange',fit);
 const G={left:()=>move(-1),right:()=>move(1),back:()=>{if(P&&scr!=='home')home()},pinch:()=>press(mark)},pad=document.querySelector('.pad');
 for(const t of['pointerdown','mousedown'])pad.addEventListener(t,e=>e.preventDefault());
