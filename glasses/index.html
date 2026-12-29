@@ -23,12 +23,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 .clock{font-size:21cqw;line-height:1;font-weight:700;color:#ffd76a;font-variant-numeric:tabular-nums;margin:1cqw 0 2cqw}
 .list{display:grid;grid-template-columns:1fr auto;gap:.5cqw 3cqw;font-size:4.7cqw;margin:0}.list dt,.list dd{margin:0}.list dd{color:#ffb09a;font-weight:700;text-align:right}
 .acts{margin-top:auto;display:flex;gap:2.4cqw;padding-top:2cqw}
-.acts button{flex:1;min-height:15cqw;border:.7cqw solid #bfe6f1;border-radius:4cqw;background:#000;color:#fff;font-size:5.8cqw;font-weight:700;padding:0 2cqw;white-space:nowrap}
-.acts .go{flex:1.5}.acts .wide{flex:1.4}
-.acts button:focus{outline:0;background:#fff;color:#000;border-color:#fff}
+.acts button{flex:1 1 auto;min-height:15cqw;border:.7cqw solid #bfe6f1;border-radius:4cqw;background:#000;color:#fff;font-size:5.8cqw;font-weight:700;padding:0 1.4cqw;white-space:nowrap}
+.acts .go{flex:1.5 1 auto}.acts [hidden]{display:none}
+.acts button:focus{outline:0}.acts .on{background:#fff;color:#000;border-color:#fff}
 
 /* On the glasses: only the lens, on black, which the display shows as clear. */
-.glasses body{background:#000}
+.glasses,.glasses body{background:#000;overflow:hidden}
 .glasses #lens{position:fixed;inset:0}
 .glasses .shell{display:none}
 
@@ -53,7 +53,7 @@ section h2{font-size:21px;margin:26px 0 6px}ol,ul{margin:0;padding-left:22px}li{
 <div id="lens"></div>
 </div>
 <div class="pad"><button data-g="left">Swipe left</button><button class="pinch" data-g="pinch">Pinch</button><button data-g="right">Swipe right</button><button class="back" data-g="back">Back gesture</button></div>
-<p class="hint">Pinch presses the white button. Swipe moves it. You can also tap the buttons in the picture.</p>
+<p class="hint">Pinch presses the white button. Swipe moves it. The Back gesture goes to the first screen.</p>
 <section><h2>To put it on Meta Ray-Ban Display</h2>
 <p>The glasses need software v131 or later.</p>
 <ol><li>In the Meta AI app, open the menu, then Device settings, Apps, Manage.</li><li>At the bottom, choose Add a shortcut.</li><li>Paste this page's address and follow the prompts.</li><li>Open it from the app grid on the glasses.</li></ol></section>
@@ -74,77 +74,117 @@ const R={name:"Greek salmon and rice",
  {t:"Cover and finish",a:"Low heat, lid on",h:"Done when the fish flakes with a fork, or reads 145°F in the thickest piece.",min:5},
  {t:"Lemon, then eat",a:"1 lemon",h:"Take the pan off the heat. Squeeze the lemon over the fish and peppers. Serve right away."}]};
 
-const N=R.steps.length,HOME=-1,LIST=-2,KEY='glasses-recipe-1',$=i=>document.getElementById(i),lens=$('lens'),root=document.documentElement;
+const N=R.steps.length,HOME=-1,LIST=-2,KEY='glasses-recipe-2',$=i=>document.getElementById(i),lens=$('lens'),root=document.documentElement;
 // The glasses give a square view of about 600 px. #lens forces that view anywhere.
-const onGlasses=()=>location.hash==='#lens'||matchMedia('(min-width:300px) and (max-width:900px) and (min-aspect-ratio:4/5) and (max-aspect-ratio:5/4)').matches;
-const fit=()=>{const g=onGlasses(),to=g?document.body:$('view');root.classList.toggle('glasses',g);if(lens.parentNode!==to){to.append(lens);if(mark)draw(mark)}};
-addEventListener('resize',fit);addEventListener('hashchange',fit);
+const onGlasses=()=>location.hash==='#lens'||matchMedia('(min-width:300px) and (min-aspect-ratio:4/5) and (max-aspect-ratio:5/4)').matches;
+const glasses=()=>root.classList.contains('glasses');
 
-let at=HOME,saved=0,timer=null,depth=0; // timer: {step,end,rang}
-try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.at>0&&s.at<N)saved=s.at;if(s&&s.timer&&s.timer.end>Date.now()-6e5)timer=s.timer}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({at:at>=0?at:saved,timer}))}catch(e){}};
+let at=HOME,saved=0,timer=null,quiet=0,last=0; // timer: {step,end,rang}
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Date.now()-s.t<108e5){if(s.at>0&&s.at<N)saved=s.at;if(s.timer&&s.timer.end>Date.now()-6e5)timer=s.timer}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({at:saved,timer,t:Date.now()}))}catch(e){}};
 const left=()=>timer?Math.max(0,Math.ceil((timer.end-Date.now())/1000)):0;
 const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 const say=t=>{try{speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t))}catch(e){}};
-const btn=(act,label,go)=>`<button data-act="${act}" class="${go?'go':label.length>8?'wide':''}">${label}</button>`;
 
-function draw(want){
- const T=timer&&(left()?`<span class="chip">${mmss(left())}</span>`:`<span class="chip">Time's up</span>`)||'';
+// The three buttons are made once and never replaced. If they were rebuilt on
+// each step, the glasses would lose the selection. Order: extra, Back, Next.
+lens.innerHTML='<div class="app"><div id="main"></div><div class="acts"><button id="extra"></button><button id="back"></button><button id="next" class="go"></button></div></div>';
+const btns=[$('extra'),$('back'),$('next')],[extra,backB,next]=btns;
+let mark=next;const acts=new Map();
+const pick=b=>{mark=b;for(const x of btns)x.classList.toggle('on',x===b)};
+const held=()=>btns.includes(document.activeElement);
+const aim=()=>{pick(next);next.focus({preventScroll:true})};
+const set=(b,label,f)=>{b.hidden=!label;b.textContent=label||'';acts.set(b,f)};
+
+// Draws the screen. keep: leave the selection where it is.
+function draw(keep){
+ const l=left(),T=timer&&(l||at===timer.step+1)?`<span class="chip">${l?mmss(l):"Time's up"}</span>`:'';
  let h;
- if(at===HOME)h=`<div class="top"><span>Cook</span><span id="chip">${T}</span></div><h2 style="font-size:13cqw;margin-top:9cqw">${R.name}</h2><p class="amt">${N} steps, ${R.steps.filter(s=>s.min).length} timers</p><p>Pinch to go on. Swipe to pick another button.</p><div class="acts">${btn('list','Ingredients')}${saved?btn('resume','Step '+(saved+1),1):btn('start','Start',1)}</div>`;
- else if(at===LIST)h=`<div class="top"><span>What goes in</span><span id="chip">${T}</span></div><dl class="list" style="margin-top:2cqw">${R.items.map(i=>`<dt>${i[0]}</dt><dd>${i[1]}</dd>`).join('')}</dl><div class="acts">${btn('back','Back')}${btn('start','Start',1)}</div>`;
- else if(at>=N)h=`<div class="top"><span>All ${N} steps done</span></div><h2 style="font-size:15cqw;margin-top:12cqw">Dinner's ready</h2><p class="amt">Two meals</p><p>Eat one now. Keep the other in the fridge for a day or two.</p><div class="acts">${btn('back','Back')}${btn('again','Start over',1)}</div>`;
- else{
-  const s=R.steps[at],mine=timer&&timer.step===at,l=left();
+ if(at===HOME){
+  h=`<div class="top"><span>Cook</span><span id="chip">${T}</span></div><h2 style="font-size:13cqw;margin-top:7cqw">${R.name}</h2><p class="amt">${N} steps, ${R.steps.filter(s=>s.min).length} timers</p><p>Pinch for the next step. To leave, use the glasses' Back gesture.</p>`;
+  set(extra,saved?'Restart':'',()=>{timer=null;enter(0)});set(backB,'Ingredients',()=>enter(LIST));
+  set(next,saved?'Step '+(saved+1):'Start',()=>enter(saved));
+ }else if(at===LIST){
+  h=`<div class="top"><span>What goes in</span><span id="chip">${T}</span></div><dl class="list" style="margin-top:2cqw">${R.items.map(i=>`<dt>${i[0]}</dt><dd>${i[1]}</dd>`).join('')}</dl>`;
+  set(extra);set(backB,'Back',home);set(next,saved?'Step '+(saved+1):'Start',()=>go(saved));
+ }else if(at>=N){
+  h=`<div class="top"><span>All ${N} steps done</span></div><h2 style="font-size:15cqw;margin-top:9cqw">Dinner's ready</h2><p class="amt">Two meals</p><p>Eat one now. Keep the other in the fridge for a day or two.</p>`;
+  set(extra);set(backB,'Back',()=>go(N-1));set(next,'Finish',home);
+ }else{
+  const s=R.steps[at],mine=timer&&timer.step===at&&l;
   h=`<div class="top"><span>Step ${at+1} of ${N}</span><span id="chip">${mine?'':T}</span></div><div class="bar">${R.steps.map((_,j)=>`<i class="${j<at?'d':j===at?'c':''}"></i>`).join('')}</div><h2>${s.t}</h2><p class="amt">${s.a}</p>`
-  +(mine?`<div class="clock" id="clock"${l?'':' style="font-size:15cqw"'}>${l?mmss(l):"Time's up"}</div>${l?'':'<p>Go to the next step.</p>'}`:`<p>${s.h}</p>`)
-  +`<div class="acts">${btn('back','Back')}${s.min&&!mine?btn('timer',`Start ${s.min}:00`,1):mine?btn('more','+1 min'):''}${btn('next',at===N-1?'Done':'Next',!s.min||mine)}</div>`;
+  +(mine?`<div class="clock" id="clock">${mmss(l)}</div><p>Opens the next step when it ends.</p>`:`<p>${s.h}</p>`);
+  set(extra,mine?'+1 min':'',()=>{timer.end+=6e4;save();draw(true)});
+  set(backB,'Back',()=>at?go(at-1):home());
+  if(s.min&&!mine)set(next,`Start ${s.min}:00`,startTimer);else set(next,at===N-1?'Done':'Next',()=>go(at+1));
  }
- lens.innerHTML=`<div class="app">${h}</div>`;
- $('food').innerHTML=pan(at);
- const f=(want&&lens.querySelector(`[data-act="${want}"]`))||lens.querySelector('.go')||lens.querySelector('.acts button');
- f.focus({preventScroll:true});mark=f.dataset.act;
+ $('main').innerHTML=h;$('food').innerHTML=pan(at);
+ if(!keep||mark.hidden){aim();for(const t of[60,250,600])setTimeout(()=>{if(glasses()&&!held())mark.focus({preventScroll:true})},t)}
 }
-let mark='';
-// Each step is a history entry, so the glasses' own Back gesture goes back one step.
-const push=i=>{at=i;depth++;try{history.pushState({at,depth},'')}catch(e){}save();draw()};
-const back=()=>{if(depth>0){try{history.back();return}catch(e){}}at=at===LIST||at===0?HOME:Math.max(HOME,at-1);save();draw()};
-addEventListener('popstate',e=>{if(!e.state)return;at=e.state.at;depth=e.state.depth;save();draw()});
-try{history.replaceState({at,depth:0},'')}catch(e){}
 
-const act={list:()=>push(LIST),start:()=>push(0),resume:()=>push(saved),back,next:()=>push(Math.min(N,at+1)),
- again:()=>{saved=0;timer=null;push(HOME);saved=0;save();draw()},
- timer:()=>{timer={step:at,end:Date.now()+R.steps[at].min*6e4,rang:false};save();draw('next')},
- more:()=>{timer={step:timer.step,end:Math.max(Date.now(),timer.end)+6e4,rang:false};save();draw('more')}};
-lens.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b)act[b.dataset.act]()});
+// Only opening the recipe adds a history entry. So from any step, the glasses'
+// Back gesture goes to the first screen, and once more leaves the app.
+const go=i=>{at=Math.min(N,i);if(at>=0)saved=at%N;if(at===N)timer=null;save();draw()};
+const enter=i=>{try{history.pushState({in:1},'')}catch(e){}go(i)};
+const home=()=>{let inside=false;try{inside=!!(history.state&&history.state.in)}catch(e){}at=HOME;draw();if(inside)history.back()};
+const startTimer=()=>{timer={step:at,end:Date.now()+R.steps[at].min*6e4,rang:false};save();draw()};
+addEventListener('popstate',e=>{if(e.state&&e.state.in){if(at===HOME)go(saved)}else if(at!==HOME){at=HOME;draw()}});
+try{history.replaceState({},'')}catch(e){}
+
+// One press at a time: no repeats while a pinch is held, and none in the
+// moment after a timer has moved the screen by itself.
+const press=b=>{const t=performance.now();if(b.hidden||t<quiet||t-last<180)return;last=t;acts.get(b)()};
+const move=d=>{const b=btns.filter(x=>!x.hidden),t=b[Math.max(0,Math.min(b.length-1,b.indexOf(mark)+d))];pick(t);t.focus({preventScroll:true})};
+lens.addEventListener('focusin',e=>{if(btns.includes(e.target))pick(e.target)});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');
+ if(btns.includes(b))press(b);
+ else if(glasses())press(mark); // a tap that hits no button presses the white one
+});
+addEventListener('keydown',e=>{
+ if(e.key==='Enter'){
+  if(e.repeat){e.preventDefault();return}
+  if(glasses()&&!held()){e.preventDefault();press(mark);if(!held())mark.focus({preventScroll:true})}
+  return;
+ }
+ const d={ArrowLeft:-1,ArrowRight:1}[e.key];
+ if(!d){if(glasses()&&!held()&&/^Arrow/.test(e.key)){e.preventDefault();mark.focus({preventScroll:true})}return}
+ if(!held()){e.preventDefault();move(d);return}
+ const was=mark;setTimeout(()=>{if(mark===was)move(d)},40); // the glasses move the selection themselves; this helps browsers that don't
+});
+for(const t of['focus','pageshow'])addEventListener(t,()=>{if(glasses()&&!held())mark.focus({preventScroll:true})});
 
 setInterval(()=>{
  if(!timer)return;const l=left(),c=$('clock'),k=$('chip');
- if(!l&&!timer.rang){timer.rang=true;save();const s=R.steps[timer.step];say(`Time's up. ${s.min} minutes are done. Next: ${R.steps[timer.step+1].t}.`);draw(at===timer.step?'next':mark);return}
- if(l){if(c)c.textContent=mmss(l);if(k&&k.firstChild)k.firstChild.textContent=mmss(l)}
+ if(!l&&!timer.rang){
+  timer.rang=true;const n=timer.step+1;
+  say(`Time's up. Next: ${R.steps[n].t}.`);
+  if(at===timer.step){quiet=performance.now()+700;go(n)}
+  else{if(saved===timer.step)saved=n;save();draw(true)}
+ }else if(l){if(c)c.textContent=mmss(l);if(k&&k.firstChild)k.firstChild.textContent=mmss(l)}
 },500);
 
+const fit=()=>{const g=onGlasses(),to=g?document.body:$('view');root.classList.toggle('glasses',g);if(lens.parentNode!==to){to.append(lens);aim()}};
+addEventListener('resize',fit);addEventListener('hashchange',fit);
+
 // Voice, where the glasses allow it: Meta AI can call these.
+const jump=i=>at===HOME?enter(i):go(i);
 const read=()=>{const s=R.steps[at];return s?`Step ${at+1} of ${N}. ${s.t}. ${s.a}. ${s.h}`+(s.min?` ${s.min} minutes.`:''):at>=N?"All steps are done. Dinner's ready.":`${R.name}. Say next step to start.`};
 const tool=(name,description,run,inputSchema,readOnly)=>{try{const p=document.modelContext.registerTool({name,description,inputSchema:inputSchema||{type:'object',properties:{}},annotations:{readOnlyHint:!!readOnly},execute:async i=>run(i||{})});if(p&&p.catch)p.catch(()=>{})}catch(e){}};
 if(document.modelContext){
- tool('next_step','Go to the next step of the recipe on screen and read it.',()=>{if(at<N)push(at<0?0:at+1);return read()});
- tool('previous_step','Go back one step in the recipe on screen and read it.',()=>{if(at>0)push(at-1);return read()});
- tool('go_to_step','Go to a recipe step by its number and read it.',i=>{const n=Math.round(Number(i.number));if(!(n>=1&&n<=N))throw new Error(`Pick a step from 1 to ${N}.`);push(n-1);return read()},{type:'object',properties:{number:{type:'number',description:'The step number.'}},required:['number']});
+ tool('next_step','Go to the next step of the recipe on screen and read it.',()=>{if(at<N)jump(at<0?saved:at+1);return read()});
+ tool('previous_step','Go back one step in the recipe on screen and read it.',()=>{if(at>0)go(at-1);return read()});
+ tool('go_to_step','Go to a recipe step by its number and read it.',i=>{const n=Math.round(Number(i.number));if(!(n>=1&&n<=N))throw new Error(`Pick a step from 1 to ${N}.`);jump(n-1);return read()},{type:'object',properties:{number:{type:'number',description:'The step number.'}},required:['number']});
  tool('read_step','Read the recipe step on screen, with its amounts.',read,null,true);
  tool('list_ingredients','List every ingredient in the recipe with its amount.',()=>R.items.map(i=>i.join(': ')).join('. '),null,true);
- tool('start_step_timer','Start the timer that belongs to the recipe step on screen.',()=>{const s=R.steps[at];if(!s||!s.min)throw new Error('This step has no timer.');act.timer();return `${s.min} minute timer started.`});
+ tool('start_step_timer','Start the timer that belongs to the recipe step on screen.',()=>{const s=R.steps[at];if(!s||!s.min)throw new Error('This step has no timer.');startTimer();return `${s.min} minute timer started.`});
  tool('check_timer','Say how much time is left on the recipe timer.',()=>timer?(left()?`${mmss(left())} left.`:"Time's up."):'No timer is running.',null,true);
 }
 
-// Phone and computer preview: buttons and keys stand in for the wrist gestures.
-const move=d=>{const b=[...lens.querySelectorAll('.acts button')],i=b.findIndex(x=>x.dataset.act===mark),t=b[Math.max(0,Math.min(b.length-1,i+d))];mark=t.dataset.act;t.focus({preventScroll:true})};
-const G={left:()=>move(-1),right:()=>move(1),back:()=>{if(at!==HOME)back()},pinch:()=>act[mark]()};
-document.querySelector('.pad').addEventListener('pointerdown',e=>e.preventDefault());
-document.querySelector('.pad').addEventListener('mousedown',e=>e.preventDefault());
-document.querySelector('.pad').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;G[b.dataset.g]();const f=lens.querySelector(`[data-act="${mark}"]`);if(f)f.focus({preventScroll:true})});
-lens.addEventListener('focusin',e=>{const b=e.target.closest('[data-act]');if(b)mark=b.dataset.act});
-addEventListener('keydown',e=>{if(root.classList.contains('glasses'))return;const g={ArrowLeft:'left',ArrowRight:'right',Escape:'back'}[e.key];if(g){e.preventDefault();G[g]()}});
+// Phone and computer preview: these buttons stand in for the wrist gestures.
+const G={left:()=>move(-1),right:()=>move(1),back:()=>{if(at!==HOME)home()},pinch:()=>press(mark)},pad=document.querySelector('.pad');
+for(const t of['pointerdown','mousedown'])pad.addEventListener(t,e=>e.preventDefault());
+pad.addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b)G[b.dataset.g]()});
 
 // The pan behind the lens changes with the step.
 function pan(i){
