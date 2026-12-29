@@ -45,6 +45,7 @@ section h3{font-size:21px;margin:26px 0 6px}ul{padding-left:22px;margin:0}a{colo
 </main>
 <script>{
 // The workout is in plan.json. A new id starts a new workout. It holds no weights.
+const VERSION=7; // add one with every change, so open glasses load it by themselves
 const $=i=>document.getElementById(i),lens=$('lens'),root=document.documentElement,KEY='lift-place-1';
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
@@ -143,7 +144,7 @@ function draw(keep){
   if(!c){h=`<h2 style="font-size:12cqw">Video check</h2><p>It tries five ways to play a video, by itself. It can take 90 seconds.</p>`;m=buttons([['Back',home],['Run it',runCheck]])}
   else if(c.now){h=`<div class="top"><span>Way ${c.code.length+1} of 5</span><span id="tick"></span></div><h2>${esc(c.now)}</h2>`;m=buttons([['Stop',endCheck]])}
   else{const v=/Chrome\/(\d+)/.exec(navigator.userAgent);
-   h=`<div class="top"><span>Read me this code</span><span>v6</span></div><div class="big" style="font-size:19cqw;margin:1cqw 0">${c.code.join(' ')}</div><ul class="list tight">${WAYS.map((w,i)=>`<li><span>${w[0]}</span><b>${SAYS[c.code[i]]}${i===4&&c.err?' '+c.err.replace(/\D/g,''):''}</b></li>`).join('')}<li><span>Download ${c.sec?c.sec.toFixed(1)+' s':'failed'}</span><b>${v?'Chrome '+v[1]:''}${document.hidden?', hidden':''}</b></li></ul>`;
+   h=`<div class="top"><span>Read me this code</span><span>v${VERSION}</span></div><div class="big" style="font-size:19cqw;margin:1cqw 0">${c.code.join(' ')}</div><ul class="list tight">${WAYS.map((w,i)=>`<li><span>${w[0]}</span><b>${SAYS[c.code[i]]}${i===4&&c.err?' '+c.err.replace(/\D/g,''):''}</b></li>`).join('')}<li><span>Download ${c.sec?c.sec.toFixed(1)+' s':'failed'}</span><b>${v?'Chrome '+v[1]:''}${document.hidden?', hidden':''}</b></li></ul>`;
    m=buttons([['Run again',runCheck],['Done',endCheck]])}
  }else if(scr==='set'){
   const v=ex.views[view]||ex.views[0];f=failed.has(v.yt)?'':v.yt;
@@ -208,6 +209,14 @@ async function load(){
  }catch(e){trouble='The workout did not load. Check the connection.';draw()}
 }
 const fit=()=>{const g=onGlasses(),to=g?document.body:$('view');root.classList.toggle('glasses',g);if(lens.parentNode!==to){to.append(lens);if(scr!=='wait')draw(true)}};
+// Load a newer page by itself, on the first screen only. ?v= in the address gets past the copy the glasses keep.
+let looked=0;
+const renew=async()=>{
+ if(!/^(home|wait)$/.test(scr)||performance.now()-looked<5000&&looked)return;looked=performance.now();
+ try{const a=await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}),n=+(/VERSION=(\d+)/.exec(a.ok?await a.text():'')||[])[1],u=new URL(location);
+  if(n>VERSION&&+u.searchParams.get('v')!==n&&/^(home|wait)$/.test(scr)){u.searchParams.set('v',n);location.replace(u)}}catch(e){}
+};
+document.addEventListener('visibilitychange',()=>document.hidden||renew());addEventListener('pageshow',renew);setInterval(renew,3e5);
 addEventListener('resize',fit);addEventListener('hashchange',fit);
 const G={left:()=>move(-1),right:()=>move(1),back:()=>{if(P&&scr!=='home')home()},pinch:()=>press(mark)},pad=document.querySelector('.pad');
 for(const t of['pointerdown','mousedown'])pad.addEventListener(t,e=>e.preventDefault());
