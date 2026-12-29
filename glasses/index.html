@@ -62,6 +62,7 @@ section h2{font-size:21px;margin:26px 0 6px}ol,ul{margin:0;padding-left:22px}li{
 <script>{
 // The recipe is in recipe.json, next to this page. To load another recipe,
 // change that file only. README.md says how.
+const VERSION=2; // add one here and in version.txt with every change to this page
 const WAIT=-1000,HOME=-1,LIST=-2,PER=10,KEY='glasses-recipe-3',COPY='glasses-recipe-copy',$=i=>document.getElementById(i),lens=$('lens'),root=document.documentElement;
 // The glasses give a square view of about 600 px. #lens forces that view anywhere.
 const onGlasses=()=>location.hash==='#lens'||matchMedia('(min-width:300px) and (min-aspect-ratio:4/5) and (max-aspect-ratio:5/4)').matches;
@@ -132,7 +133,7 @@ try{history.replaceState({},'')}catch(e){}
 
 // One press at a time: no repeats while a pinch is held, and none in the
 // moment after a timer has moved the screen by itself.
-const press=b=>{const t=performance.now();if(b.hidden||t<quiet||t-last<180)return;last=t;acts.get(b)()};
+const press=b=>{const t=performance.now();if(b.hidden||t<quiet||t-last<180)return;last=t;acts.get(b)();if(Date.now()>=nextPinch)ask()};
 const move=d=>{const b=btns.filter(x=>!x.hidden),t=b[Math.max(0,Math.min(b.length-1,b.indexOf(mark)+d))];pick(t);t.focus({preventScroll:true})};
 lens.addEventListener('focusin',e=>{if(btns.includes(e.target))pick(e.target)});
 document.addEventListener('click',e=>{
@@ -180,27 +181,49 @@ const use=r=>{
  try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.id===r.id&&Date.now()-s.t<108e5){if(s.at>0&&s.at<N)saved=s.at;if(s.timer&&s.timer.step<N&&s.timer.end>Date.now()-6e5)timer=s.timer}}catch(e){}
 };
 const swap=()=>{if(later)use(later)};
-let text='',busy=false;
+// Two places hold recipe.json. GitHub's API has a change within a second of the
+// push, but answers only 60 times an hour. This site has it about a minute later,
+// with no limit. So the page asks both, and never goes back to an older text.
+const API='https://api.github.com/repos/AndrewBert/Andrew-s-Website/contents/glasses/recipe.json?ref=main';
+let text='',busy=false,asking=false,fresh=0,nextAsk=0,nextPinch=0;const seen=new Set();
+const take=(s,first)=>{
+ if(s===text&&R)return;
+ if(!first&&seen.has(s)&&Date.now()-fresh<3e5)return; // the site is still behind
+ const r=JSON.parse(s);if(!good(r))throw 1;text=s;seen.add(s);
+ if(!R||at===WAIT){use(r);at=HOME;draw()}
+ else if(isSame(r)){use(r);later=null;draw(true)}
+ else if(at<0||at>=N||(performance.now()-last>18e5&&!left())){use(r);if(at===HOME)draw();else home()}
+ else later=r; // cooking something else right now: wait for the first screen
+};
+const get=async(u,ms,o)=>{const stop=new AbortController(),t=setTimeout(()=>stop.abort(),ms);try{const a=await fetch(u,{cache:'no-store',signal:stop.signal,...o});return[a,await a.text()]}finally{clearTimeout(t)}};
 async function load(){
  if(busy)return;busy=true;
- const stop=new AbortController(),t=setTimeout(()=>stop.abort(),8000);
- try{
-  const a=await fetch('recipe.json?t='+Date.now(),{cache:'no-store',signal:stop.signal});if(!a.ok)throw 0;
-  const s=await a.text();
-  if(s!==text||!R){
-   const r=JSON.parse(s);if(!good(r))throw 1;text=s;
-   if(!R||at===WAIT){use(r);at=HOME;draw()}
-   else if(isSame(r)){use(r);draw(true)}
-   else if(at<0||at>=N||(performance.now()-last>18e5&&!left())){use(r);if(at===HOME)draw();else home()}
-   else later=r; // cooking something else right now: wait for the first screen
-  }
- }catch(e){
+ try{const[a,s]=await get('recipe.json?t='+Date.now(),8000);if(!a.ok)throw 0;take(s)}
+ catch(e){
   if(!R){let c=null;try{c=JSON.parse(localStorage.getItem(COPY))}catch(x){}
    if(good(c)){use(c);at=HOME}else trouble='The page could not read it. Check the connection.';draw()}
- }finally{clearTimeout(t);busy=false}
+ }finally{busy=false}
 }
-setInterval(()=>{if(!document.hidden)load()},30000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+async function ask(){
+ if(asking||document.hidden)return;asking=true;let wait=9e4,soon=5e3;
+ try{
+  const[a,s]=await get(API,8000,{headers:{Accept:'application/vnd.github.raw+json'}}),n=Number(a.headers.get('x-ratelimit-remaining')),end=Math.min(36e5,Math.max(6e4,Number(a.headers.get('x-ratelimit-reset'))*1000-Date.now()));
+  if(!a.ok)wait=soon=end;
+  else{
+   wait=n>10?Math.min(9e4,Math.max(15e3,end/(n-10))):end;if(n<6)soon=end; // spread what is left over the hour
+   fresh=Date.now();take(s,true);
+  }
+ }catch(e){}finally{asking=false;nextAsk=Date.now()+wait;nextPinch=Date.now()+soon}
+}
+// A new version of the page itself loads on the first screen, with no timer on.
+async function renew(){
+ if(at!==HOME||left())return;
+ try{const[a,s]=await get('version.txt?t='+Date.now(),8000),n=a.ok?Number(s):0,u=new URL(location);
+  if(n>VERSION&&u.searchParams.get('v')!==String(n)&&at===HOME&&!left()){u.searchParams.set('v',n);location.replace(u)}}catch(e){}
+}
+setInterval(()=>{if(!document.hidden&&Date.now()>=nextAsk)ask()},5000);
+setInterval(()=>{if(!document.hidden){load();renew()}},15000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){load();if(Date.now()>=nextPinch)ask();renew()}});
 
 const fit=()=>{const g=onGlasses(),to=g?document.body:$('view');root.classList.toggle('glasses',g);if(lens.parentNode!==to){to.append(lens);aim()}};
 addEventListener('resize',fit);addEventListener('hashchange',fit);
@@ -224,5 +247,5 @@ const G={left:()=>move(-1),right:()=>move(1),back:()=>{if(R&&at!==HOME)home()},p
 for(const t of['pointerdown','mousedown'])pad.addEventListener(t,e=>e.preventDefault());
 pad.addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b)G[b.dataset.g]()});
 
-fit();draw();load();
+fit();draw();load().then(()=>{ask();renew()});
 }</script></body></html>

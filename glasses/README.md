@@ -14,18 +14,36 @@ You need write access to the GitHub repository `AndrewBert/Andrew-s-Website`.
 2. Replace the contents of `glasses/recipe.json` with the new recipe, in the format below.
 3. Run `node glasses/check.mjs`. Fix every line that starts with STOP. Read every line that starts with Look.
 4. Commit only `glasses/recipe.json` and push to `main`. GitHub then puts it online by itself.
-5. Check it: open `https://andrewbert.github.io/Andrew-s-Website/glasses/recipe.json?t=1` with a new number at the end each time. When the `id` is yours, the recipe is live. It usually takes one to two minutes.
+5. Check it: read `https://api.github.com/repos/AndrewBert/Andrew-s-Website/contents/glasses/recipe.json?ref=main`. It has the change within a second of the push. The site's own copy, `https://andrewbert.github.io/Andrew-s-Website/glasses/recipe.json?t=1`, follows about a minute later.
 
 With no copy of the repository, steps 1, 2 and 4 can be one call to GitHub's "create or update file contents" API for the path `glasses/recipe.json` on `main`. It needs the file's current `sha`.
 
+## Change it during cooking (the quick path)
+
+Someone is waiting with a hot pan. For a change of words or amounts only:
+
+1. Keep the same `id` and `name`. Change only `glasses/recipe.json`.
+2. Run `node glasses/check.mjs`. Fix only the STOP lines.
+3. Commit and push to `main`, once. If the push is refused, pull with rebase and push again.
+4. Say that it is on its way. Do not wait for the site to build. An open page shows the change within about a minute, or right after the wearer's next pinch.
+5. Look at how the text fits after that. Push again only if something is wrong.
+
+Do not change `index.html` during cooking unless the page is broken.
+
+## How a change reaches the glasses
+
+- The open page asks GitHub's API for `recipe.json` about once a minute, and after a pinch. GitHub allows 60 of these reads an hour for each internet address, so the page spreads them out.
+- It also reads the site's own copy every 15 seconds. That copy waits for the site to build, which takes 45 to 80 seconds. It is the backup when the API says no.
+- When you change `index.html`, add one to `VERSION` in it and to `version.txt`. An open page then loads the new version by itself on the first screen, when no timer runs. The step is kept.
+
 ## What the wearer does
 
-Open the shortcut on the glasses. The page reads the recipe each time it opens, and every 30 seconds while it is open. So nothing needs a restart.
+Open the shortcut on the glasses. The page reads the recipe each time it opens, and again while it is open. So nothing needs a restart.
 
 - On the first screen, a new recipe shows up by itself.
 - In the middle of another recipe, the new one waits. It shows after the glasses' Back gesture, or after 30 minutes with no pinch and no timer.
 - On a step with a timer, **Start** is already selected, and **Skip** goes on without the timer. While a timer runs, **Next** is selected, and **Reset** stops the timer and brings Start back.
-- A change to the page itself (`index.html`) can take 10 minutes more. For that, use Restart in the glasses' web app menu.
+- A change to the page itself (`index.html`) loads by itself on the first screen.
 
 ## Format
 
