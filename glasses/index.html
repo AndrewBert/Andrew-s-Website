@@ -62,7 +62,7 @@ section h2{font-size:21px;margin:26px 0 6px}ol,ul{margin:0;padding-left:22px}li{
 <script>{
 // The recipe is in recipe.json, next to this page. To load another recipe,
 // change that file only. README.md says how.
-const VERSION=2; // add one here and in version.txt with every change to this page
+const VERSION=3; // add one here and in version.txt with every change to this page
 const WAIT=-1000,HOME=-1,LIST=-2,PER=10,KEY='glasses-recipe-3',COPY='glasses-recipe-copy',$=i=>document.getElementById(i),lens=$('lens'),root=document.documentElement;
 // The glasses give a square view of about 600 px. #lens forces that view anywhere.
 const onGlasses=()=>location.hash==='#lens'||matchMedia('(min-width:300px) and (min-aspect-ratio:4/5) and (max-aspect-ratio:5/4)').matches;
@@ -182,7 +182,8 @@ const use=r=>{
 };
 const swap=()=>{if(later)use(later)};
 // Two places hold recipe.json. GitHub's API has a change within a second of the
-// push, but answers only 60 times an hour. This site has it about a minute later,
+// push (with a new &t= each time, or it repeats its last answer for a minute),
+// but answers only 60 times an hour. This site has it about a minute later,
 // with no limit. So the page asks both, and never goes back to an older text.
 const API='https://api.github.com/repos/AndrewBert/Andrew-s-Website/contents/glasses/recipe.json?ref=main';
 let text='',busy=false,asking=false,fresh=0,nextAsk=0,nextPinch=0;const seen=new Set();
@@ -207,7 +208,7 @@ async function load(){
 async function ask(){
  if(asking||document.hidden)return;asking=true;let wait=9e4,soon=5e3;
  try{
-  const[a,s]=await get(API,8000,{headers:{Accept:'application/vnd.github.raw+json'}}),n=Number(a.headers.get('x-ratelimit-remaining')),end=Math.min(36e5,Math.max(6e4,Number(a.headers.get('x-ratelimit-reset'))*1000-Date.now()));
+  const[a,s]=await get(API+'&t='+Date.now(),8000,{headers:{Accept:'application/vnd.github.raw+json'}}),n=Number(a.headers.get('x-ratelimit-remaining')),end=Math.min(36e5,Math.max(6e4,Number(a.headers.get('x-ratelimit-reset'))*1000-Date.now()));
   if(!a.ok)wait=soon=end;
   else{
    wait=n>10?Math.min(9e4,Math.max(15e3,end/(n-10))):end;if(n<6)soon=end; // spread what is left over the hour

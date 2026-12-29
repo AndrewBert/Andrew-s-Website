@@ -14,7 +14,7 @@ You need write access to the GitHub repository `AndrewBert/Andrew-s-Website`.
 2. Replace the contents of `glasses/recipe.json` with the new recipe, in the format below.
 3. Run `node glasses/check.mjs`. Fix every line that starts with STOP. Read every line that starts with Look.
 4. Commit only `glasses/recipe.json` and push to `main`. GitHub then puts it online by itself.
-5. Check it: read `https://api.github.com/repos/AndrewBert/Andrew-s-Website/contents/glasses/recipe.json?ref=main`. It has the change within a second of the push. The site's own copy, `https://andrewbert.github.io/Andrew-s-Website/glasses/recipe.json?t=1`, follows about a minute later.
+5. Check it: read `https://api.github.com/repos/AndrewBert/Andrew-s-Website/contents/glasses/recipe.json?ref=main&t=1`, with a new number at the end each time. It has the change within a second of the push. The site's own copy, `https://andrewbert.github.io/Andrew-s-Website/glasses/recipe.json?t=1`, follows about a minute later.
 
 With no copy of the repository, steps 1, 2 and 4 can be one call to GitHub's "create or update file contents" API for the path `glasses/recipe.json` on `main`. It needs the file's current `sha`.
 
