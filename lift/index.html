@@ -82,9 +82,9 @@ const make=()=>{
    onError:e=>{if(!want){yt.lifted='';return}failed.add(yt.lifted);state=-1;note='YouTube error '+e.data;
     if(scr==='set'){const o=cur().ex.views.findIndex(x=>!failed.has(x.yt));if(o>=0)view=o;else note='No video for this one'}draw(true)}}});
 };
-// A film that has not started is asked again every second: first without sound, then with quiet sound.
+// A film that has not started is asked again every second: first without sound, then with quiet sound. The #lens preview stays silent.
 const nudge=()=>{if(!want||!ytReady||playing()||state===3||++tries>12)return;if(tries===5)louder();cue()};
-const louder=()=>{loud=true;try{yt.unMute();yt.setVolume(5)}catch(e){}};
+const louder=()=>{if(location.hash==='#lens')return;loud=true;try{yt.unMute();yt.setVolume(5)}catch(e){}};
 const byPinch=()=>{louder();tries=0;cue()}; // inside the pinch itself
 const stuck=()=>!!want&&ytReady&&!playing()&&state!==3&&tries>7;
 const secs=()=>Math.round((performance.now()-since)/1000);
