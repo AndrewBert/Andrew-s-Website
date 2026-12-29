@@ -49,7 +49,7 @@ section h2{font-size:21px;margin:26px 0 6px}ol,ul{margin:0;padding-left:22px}li{
 <main class="shell">
 <h1>A recipe, as display glasses would show it</h1>
 <div id="view">
-<svg viewBox="0 0 600 600" aria-hidden="true"><rect width="600" height="600" fill="#2a3a3c"/><path d="M0 0h600v70H0z" fill="#3b2a20"/><rect y="70" width="600" height="8" fill="#1c1410"/><g fill="none" stroke="#111b1d" stroke-width="16"><circle cx="300" cy="350" r="238"/><path d="M300 90v520M40 350h520"/></g><rect x="455" y="500" width="190" height="40" rx="20" transform="rotate(38 455 500)" fill="#15191a"/><circle cx="300" cy="350" r="212" fill="#15191a"/><circle cx="300" cy="350" r="190" fill="#7d7762"/><g id="food"></g></svg>
+<svg viewBox="0 0 600 600" aria-hidden="true"><rect width="600" height="600" fill="#2a3a3c"/><path d="M0 0h600v70H0z" fill="#3b2a20"/><rect y="70" width="600" height="8" fill="#1c1410"/><g fill="none" stroke="#111b1d" stroke-width="16"><circle cx="300" cy="350" r="238"/><path d="M300 90v520M40 350h520"/></g><rect x="455" y="500" width="190" height="40" rx="20" transform="rotate(38 455 500)" fill="#15191a"/><circle cx="300" cy="350" r="212" fill="#15191a"/><circle cx="300" cy="350" r="190" fill="#7d7762"/><circle cx="300" cy="350" r="190" fill="#23292a"/><path d="M160 290a150 150 0 0 1 90-85" stroke="#3a4446" stroke-width="10" fill="none" stroke-linecap="round"/></svg>
 <div id="lens"></div>
 </div>
 <div class="pad"><button data-g="left">Swipe left</button><button class="pinch" data-g="pinch">Pinch</button><button data-g="right">Swipe right</button><button class="back" data-g="back">Back gesture</button></div>
@@ -57,31 +57,19 @@ section h2{font-size:21px;margin:26px 0 6px}ol,ul{margin:0;padding-left:22px}li{
 <section><h2>To put it on Meta Ray-Ban Display</h2>
 <p>The glasses need software v131 or later.</p>
 <ol><li>In the Meta AI app, open the menu, then Device settings, Apps, Manage.</li><li>At the bottom, choose Add a shortcut.</li><li>Paste this page's address and follow the prompts.</li><li>Open it from the app grid on the glasses.</li></ol></section>
-<section><h2>About the recipe</h2><p>One-pot Greek salmon and rice, with a few changes: no feta, double olives, and rice that was already cooked. The original is on <a href="https://www.fodmapeveryday.com/recipes/low-fodmap-one-pot-greek-salmon-with-feta-peppers/">FODMAP Everyday</a>.</p></section>
+<section><h2 id="rname">The recipe</h2><p id="rchanges"></p><p id="rsource">Adapted from <a id="rlink" href="#"></a>.</p></section>
 </main>
 <script>{
-// To use another recipe, change only this object. min = minutes for a timer.
-const R={name:"Greek salmon and rice",
- items:[["Salmon","417 g"],["Cooked rice","450 g"],["Water","90 g"],["Olive oil","1 tbsp"],["Red pepper","1"],["Green pepper","½"],["Olives, pitted","80 g"],["Fresh dill","8 g"],["Lemon","1"],["Salt, pepper","to taste"]],
- steps:[
- {t:"Slice the peppers",a:"1 red + ½ green",h:"Take out the core and seeds. Cut finger-wide strips, skin side down."},
- {t:"Halve the olives",a:"80 g pitted kalamata",h:"Drain them first. Cut each olive in half."},
- {t:"Chop the dill",a:"8 g fresh dill (¼ cup)",h:"Pull off the thick stems. Chop the rest."},
- {t:"Cut the salmon",a:"417 g salmon (0.92 lb)",h:"Cut it crosswise into 4 equal pieces. Then wash the board, the knife and your hands."},
- {t:"Heat the rice",a:"1 tbsp olive oil, 450 g cooked rice, 90 g water",h:"Oil in the pan first. Add the rice and water. Lid on, medium heat, until it steams."},
- {t:"Salmon on the rice",a:"4 salmon pieces (417 g)",h:"Turn the heat to low. Lay the fish on top, a little apart. Lid on.",min:8},
- {t:"Add the toppings",a:"All the peppers, 80 g olives, 8 g dill",h:"Scatter them around the fish. Add salt and black pepper to taste."},
- {t:"Cover and finish",a:"Low heat, lid on",h:"Done when the fish flakes with a fork, or reads 145°F in the thickest piece.",min:5},
- {t:"Lemon, then eat",a:"1 lemon",h:"Take the pan off the heat. Squeeze the lemon over the fish and peppers. Serve right away."}]};
-
-const N=R.steps.length,HOME=-1,LIST=-2,KEY='glasses-recipe-2',$=i=>document.getElementById(i),lens=$('lens'),root=document.documentElement;
+// The recipe is in recipe.json, next to this page. To load another recipe,
+// change that file only. README.md says how.
+const WAIT=-1000,HOME=-1,LIST=-2,PER=10,KEY='glasses-recipe-3',COPY='glasses-recipe-copy',$=i=>document.getElementById(i),lens=$('lens'),root=document.documentElement;
 // The glasses give a square view of about 600 px. #lens forces that view anywhere.
 const onGlasses=()=>location.hash==='#lens'||matchMedia('(min-width:300px) and (min-aspect-ratio:4/5) and (max-aspect-ratio:5/4)').matches;
 const glasses=()=>root.classList.contains('glasses');
 
-let at=HOME,saved=0,timer=null,quiet=0,last=0; // timer: {step,end,rang}
-try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Date.now()-s.t<108e5){if(s.at>0&&s.at<N)saved=s.at;if(s.timer&&s.timer.end>Date.now()-6e5)timer=s.timer}}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({at:saved,timer,t:Date.now()}))}catch(e){}};
+let R=null,N=0,at=WAIT,saved=0,timer=null,quiet=0,last=0,trouble='',later=null; // timer: {step,end,rang}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({id:R.id,at:saved,timer,t:Date.now()}))}catch(e){}};
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const left=()=>timer?Math.max(0,Math.ceil((timer.end-Date.now())/1000)):0;
 const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 const say=t=>{try{speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t))}catch(e){}};
@@ -98,27 +86,33 @@ const set=(b,label,f)=>{b.hidden=!label;b.textContent=label||'';acts.set(b,f)};
 
 // Draws the screen. keep: leave the selection where it is.
 function draw(keep){
- const l=left(),T=timer&&(l||at===timer.step+1)?`<span class="chip">${l?mmss(l):"Time's up"}</span>`:'';
+ const l=left(),T=R&&timer&&(l||at===timer.step+1)?`<span class="chip">${l?mmss(l):"Time's up"}</span>`:'';
  let h;
- if(at===HOME){
-  h=`<div class="top"><span>Cook</span><span id="chip">${T}</span></div><h2 style="font-size:13cqw;margin-top:7cqw">${R.name}</h2><p class="amt">${N} steps, ${R.steps.filter(s=>s.min).length} timers</p><p>Pinch for the next step. To leave, use the glasses' Back gesture.</p>`;
+ if(at===WAIT){
+  h=`<div class="top"><span>Cook</span></div><h2 style="margin-top:20cqw">${trouble?'No recipe yet':'Getting the recipe'}</h2><p>${trouble}</p>`;
+  set(extra);set(backB);set(next,trouble?'Try again':'Wait',()=>{trouble='';draw();load()});
+ }else if(at===HOME){
+  h=`<div class="top"><span>Cook</span><span id="chip">${T}</span></div><h2 style="font-size:13cqw;margin-top:7cqw">${esc(R.name)}</h2><p class="amt">${N} steps${clocks()}</p><p>Pinch for the next step. To leave, use the glasses' Back gesture.</p>`;
   set(extra,saved?'Restart':'',()=>{timer=null;enter(0)});set(backB,'Ingredients',()=>enter(LIST));
   set(next,saved?'Step '+(saved+1):'Start',()=>enter(saved));
- }else if(at===LIST){
-  h=`<div class="top"><span>What goes in</span><span id="chip">${T}</span></div><dl class="list" style="margin-top:2cqw">${R.items.map(i=>`<dt>${i[0]}</dt><dd>${i[1]}</dd>`).join('')}</dl>`;
-  set(extra);set(backB,'Back',home);set(next,saved?'Step '+(saved+1):'Start',()=>go(saved));
+ }else if(at<=LIST){
+  const p=LIST-at,more=(p+1)*PER<R.ingredients.length;
+  h=`<div class="top"><span>What goes in</span><span id="chip">${T}</span></div><dl class="list" style="margin-top:2cqw">${R.ingredients.slice(p*PER,(p+1)*PER).map(i=>`<dt>${esc(i.item)}</dt><dd>${esc(i.amount)}</dd>`).join('')}</dl>`;
+  set(extra);set(backB,'Back',()=>p?go(at+1):home());
+  if(more)set(next,'More',()=>go(at-1));else set(next,saved?'Step '+(saved+1):'Start',()=>go(saved));
  }else if(at>=N){
-  h=`<div class="top"><span>All ${N} steps done</span></div><h2 style="font-size:15cqw;margin-top:9cqw">Dinner's ready</h2><p class="amt">Two meals</p><p>Eat one now. Keep the other in the fridge for a day or two.</p>`;
+  h=`<div class="top"><span>All ${N} steps done</span></div><h2 style="font-size:15cqw;margin-top:9cqw">Dinner's ready</h2><p>${esc(R.end)}</p>`;
   set(extra);set(backB,'Back',()=>go(N-1));set(next,'Finish',home);
  }else{
-  const s=R.steps[at],mine=timer&&timer.step===at&&l;
-  h=`<div class="top"><span>Step ${at+1} of ${N}</span><span id="chip">${mine?'':T}</span></div><div class="bar">${R.steps.map((_,j)=>`<i class="${j<at?'d':j===at?'c':''}"></i>`).join('')}</div><h2>${s.t}</h2><p class="amt">${s.a}</p>`
-  +(mine?`<div class="clock" id="clock">${mmss(l)}</div><p>Opens the next step when it ends.</p>`:`<p>${s.h}</p>`);
+  const s=R.steps[at],mine=timer&&timer.step===at&&l,min=Number(s.minutes)||0;
+  h=`<div class="top"><span>Step ${at+1} of ${N}</span><span id="chip">${mine?'':T}</span></div><div class="bar">${R.steps.map((_,j)=>`<i class="${j<at?'d':j===at?'c':''}"></i>`).join('')}</div><h2>${esc(s.title)}</h2><p class="amt">${esc(s.amounts)}</p>`
+  +(mine?`<div class="clock" id="clock">${mmss(l)}</div><p>Opens the next step when it ends.</p>`:`<p>${esc(s.do)}</p>`);
   set(extra,mine?'+1 min':'',()=>{timer.end+=6e4;save();draw(true)});
   set(backB,'Back',()=>at?go(at-1):home());
-  if(s.min&&!mine)set(next,`Start ${s.min}:00`,startTimer);else set(next,at===N-1?'Done':'Next',()=>go(at+1));
+  if(min&&!mine)set(next,`Start ${mmss(min*60)}`,startTimer);else set(next,at===N-1?'Done':'Next',()=>go(at+1));
  }
- $('main').innerHTML=h;$('food').innerHTML=pan(at);
+ const m=$('main'),app=m.parentNode;m.innerHTML=h;
+ for(let k=1;;k-=.05){m.style.zoom=k;if(k<.6||app.scrollHeight<=app.clientHeight+1)break} // long text gets smaller until it fits
  if(!keep||mark.hidden){aim();for(const t of[60,250,600])setTimeout(()=>{if(glasses()&&!held())mark.focus({preventScroll:true})},t)}
 }
 
@@ -126,9 +120,9 @@ function draw(keep){
 // Back gesture goes to the first screen, and once more leaves the app.
 const go=i=>{at=Math.min(N,i);if(at>=0)saved=at%N;if(at===N)timer=null;save();draw()};
 const enter=i=>{try{history.pushState({in:1},'')}catch(e){}go(i)};
-const home=()=>{let inside=false;try{inside=!!(history.state&&history.state.in)}catch(e){}at=HOME;draw();if(inside)history.back()};
-const startTimer=()=>{timer={step:at,end:Date.now()+R.steps[at].min*6e4,rang:false};save();draw()};
-addEventListener('popstate',e=>{if(e.state&&e.state.in){if(at===HOME)go(saved)}else if(at!==HOME){at=HOME;draw()}});
+const home=()=>{let inside=false;try{inside=!!(history.state&&history.state.in)}catch(e){}at=HOME;swap();draw();if(inside)history.back()};
+const startTimer=()=>{timer={step:at,end:Date.now()+Math.round(R.steps[at].minutes*60)*1000,rang:false};save();draw()};
+addEventListener('popstate',e=>{if(!R)return;if(e.state&&e.state.in){if(at===HOME)go(saved)}else if(at!==HOME&&R){at=HOME;swap();draw()}});
 try{history.replaceState({},'')}catch(e){}
 
 // One press at a time: no repeats while a pinch is held, and none in the
@@ -158,40 +152,72 @@ setInterval(()=>{
  if(!timer)return;const l=left(),c=$('clock'),k=$('chip');
  if(!l&&!timer.rang){
   timer.rang=true;const n=timer.step+1;
-  say(`Time's up. Next: ${R.steps[n].t}.`);
+  say(n<N?`Time's up. Next: ${R.steps[n].title}.`:"Time's up. Dinner's ready.");
   if(at===timer.step){quiet=performance.now()+700;go(n)}
-  else{if(saved===timer.step)saved=n;save();draw(true)}
+  else{if(saved===timer.step)saved=n%N;save();draw(true)}
  }else if(l){if(c)c.textContent=mmss(l);if(k&&k.firstChild)k.firstChild.textContent=mmss(l)}
 },500);
+
+const clocks=()=>{const n=R.steps.filter(s=>s.minutes).length;return n?`, ${n} timer${n>1?'s':''}`:''};
+// Reading the recipe. A new id is a new recipe and starts at step 1. The same
+// id with other words is a correction, and changes the step on screen in place.
+const good=r=>r&&r.id&&r.name&&Array.isArray(r.ingredients)&&Array.isArray(r.steps)&&r.steps.length&&r.steps.every(s=>s&&s.title&&s.do);
+const about=()=>{
+ $('rname').textContent=R.name;$('rchanges').textContent=R.changes||'';
+ const u=R.source&&/^https:\/\//.test(R.source.url||'')?R.source:null;$('rsource').hidden=!u;if(u){const a=$('rlink');a.href=u.url;a.textContent=u.name||'the source'}
+};
+const isSame=r=>!!R&&R.id===r.id&&R.name===r.name;
+const use=r=>{
+ const same=isSame(r);R=r;N=r.steps.length;later=null;about();
+ try{localStorage.setItem(COPY,JSON.stringify(r))}catch(e){}
+ if(same){if(saved>=N)saved=0;if(timer&&timer.step>=N)timer=null;if(at>N)at=N;return}
+ saved=0;timer=null;
+ try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.id===r.id&&Date.now()-s.t<108e5){if(s.at>0&&s.at<N)saved=s.at;if(s.timer&&s.timer.step<N&&s.timer.end>Date.now()-6e5)timer=s.timer}}catch(e){}
+};
+const swap=()=>{if(later)use(later)};
+let text='',busy=false;
+async function load(){
+ if(busy)return;busy=true;
+ const stop=new AbortController(),t=setTimeout(()=>stop.abort(),8000);
+ try{
+  const a=await fetch('recipe.json?t='+Date.now(),{cache:'no-store',signal:stop.signal});if(!a.ok)throw 0;
+  const s=await a.text();
+  if(s!==text||!R){
+   const r=JSON.parse(s);if(!good(r))throw 1;text=s;
+   if(!R||at===WAIT){use(r);at=HOME;draw()}
+   else if(isSame(r)){use(r);draw(true)}
+   else if(at<0||at>=N||(performance.now()-last>18e5&&!left())){use(r);if(at===HOME)draw();else home()}
+   else later=r; // cooking something else right now: wait for the first screen
+  }
+ }catch(e){
+  if(!R){let c=null;try{c=JSON.parse(localStorage.getItem(COPY))}catch(x){}
+   if(good(c)){use(c);at=HOME}else trouble='The page could not read it. Check the connection.';draw()}
+ }finally{clearTimeout(t);busy=false}
+}
+setInterval(()=>{if(!document.hidden)load()},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
 
 const fit=()=>{const g=onGlasses(),to=g?document.body:$('view');root.classList.toggle('glasses',g);if(lens.parentNode!==to){to.append(lens);aim()}};
 addEventListener('resize',fit);addEventListener('hashchange',fit);
 
 // Voice, where the glasses allow it: Meta AI can call these.
 const jump=i=>at===HOME?enter(i):go(i);
-const read=()=>{const s=R.steps[at];return s?`Step ${at+1} of ${N}. ${s.t}. ${s.a}. ${s.h}`+(s.min?` ${s.min} minutes.`:''):at>=N?"All steps are done. Dinner's ready.":`${R.name}. Say next step to start.`};
+const read=()=>{const s=R&&R.steps[at];if(!R)return'The recipe is not loaded yet.';return s?`Step ${at+1} of ${N}. ${s.title}. ${s.amounts||''}. ${s.do}`+(s.minutes?` ${s.minutes} minutes.`:''):at>=N?"All steps are done. Dinner's ready.":`${R.name}. Say next step to start.`};
 const tool=(name,description,run,inputSchema,readOnly)=>{try{const p=document.modelContext.registerTool({name,description,inputSchema:inputSchema||{type:'object',properties:{}},annotations:{readOnlyHint:!!readOnly},execute:async i=>run(i||{})});if(p&&p.catch)p.catch(()=>{})}catch(e){}};
 if(document.modelContext){
- tool('next_step','Go to the next step of the recipe on screen and read it.',()=>{if(at<N)jump(at<0?saved:at+1);return read()});
+ tool('next_step','Go to the next step of the recipe on screen and read it.',()=>{if(R&&at<N)jump(at<0?saved:at+1);return read()});
  tool('previous_step','Go back one step in the recipe on screen and read it.',()=>{if(at>0)go(at-1);return read()});
- tool('go_to_step','Go to a recipe step by its number and read it.',i=>{const n=Math.round(Number(i.number));if(!(n>=1&&n<=N))throw new Error(`Pick a step from 1 to ${N}.`);jump(n-1);return read()},{type:'object',properties:{number:{type:'number',description:'The step number.'}},required:['number']});
+ tool('go_to_step','Go to a recipe step by its number and read it.',i=>{const n=Math.round(Number(i.number));if(!(n>=1&&n<=N))throw new Error(N?`Pick a step from 1 to ${N}.`:'The recipe is not loaded yet.');jump(n-1);return read()},{type:'object',properties:{number:{type:'number',description:'The step number.'}},required:['number']});
  tool('read_step','Read the recipe step on screen, with its amounts.',read,null,true);
- tool('list_ingredients','List every ingredient in the recipe with its amount.',()=>R.items.map(i=>i.join(': ')).join('. '),null,true);
- tool('start_step_timer','Start the timer that belongs to the recipe step on screen.',()=>{const s=R.steps[at];if(!s||!s.min)throw new Error('This step has no timer.');startTimer();return `${s.min} minute timer started.`});
+ tool('list_ingredients','List every ingredient in the recipe with its amount.',()=>R?R.ingredients.map(i=>i.item+': '+i.amount).join('. '):'The recipe is not loaded yet.',null,true);
+ tool('start_step_timer','Start the timer that belongs to the recipe step on screen.',()=>{const s=R&&R.steps[at];if(!s||!s.minutes)throw new Error('This step has no timer.');startTimer();return `${s.minutes} minute timer started.`});
  tool('check_timer','Say how much time is left on the recipe timer.',()=>timer?(left()?`${mmss(left())} left.`:"Time's up."):'No timer is running.',null,true);
 }
 
 // Phone and computer preview: these buttons stand in for the wrist gestures.
-const G={left:()=>move(-1),right:()=>move(1),back:()=>{if(at!==HOME)home()},pinch:()=>press(mark)},pad=document.querySelector('.pad');
+const G={left:()=>move(-1),right:()=>move(1),back:()=>{if(R&&at!==HOME)home()},pinch:()=>press(mark)},pad=document.querySelector('.pad');
 for(const t of['pointerdown','mousedown'])pad.addEventListener(t,e=>e.preventDefault());
 pad.addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b)G[b.dataset.g]()});
 
-// The pan behind the lens changes with the step.
-function pan(i){
- const rice=[...Array(90)].map((_,k)=>{const r=172*Math.sqrt((k+.5)/90),a=k*2.4;return`<rect x="${(300+r*Math.cos(a)-13).toFixed()}" y="${(350+r*Math.sin(a)-5).toFixed()}" width="26" height="10" rx="5" fill="#b3ab90" transform="rotate(${k*37%180} ${(300+r*Math.cos(a)).toFixed()} ${(350+r*Math.sin(a)).toFixed()})"/>`}).join('');
- const fish=[[225,280],[375,280],[225,420],[375,420]].map(([x,y])=>`<g transform="translate(${x} ${y})"><rect x="-56" y="-34" width="112" height="68" rx="20" fill="#b8604c"/><path d="M-26-28q15 28 0 56M10-28q15 28 0 56" stroke="#d99682" stroke-width="6" fill="none"/></g>`).join('');
- const top=[...Array(14)].map((_,k)=>{const a=k*.449+.2,r=k%2?160:118,x=300+r*Math.cos(a),y=350+r*Math.sin(a);return k%3===2?`<circle cx="${x}" cy="${y}" r="15" fill="#3b1a33"/><circle cx="${x}" cy="${y}" r="5" fill="#7d7762"/>`:`<path d="M${x-26} ${y}q26-28 52 0" stroke="${k%3?'#3b7434':'#a32a22'}" stroke-width="13" stroke-linecap="round" fill="none" transform="rotate(${k*50} ${x} ${y})"/>`}).join('');
- return (i>=4?rice:'')+(i>=5?fish:'')+(i>=6?top:'')+(i<4?'<circle cx="300" cy="350" r="190" fill="#23292a"/><path d="M160 290a150 150 0 0 1 90-85" stroke="#3a4446" stroke-width="10" fill="none" stroke-linecap="round"/>':'');
-}
-fit();draw();
+fit();draw();load();
 }</script></body></html>
