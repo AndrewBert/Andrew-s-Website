@@ -66,7 +66,7 @@ const refocus=()=>{if(glasses()&&!held())mark.focus({preventScroll:true})};
 const buttons=(list,main=list.length-1)=>{btns.forEach((b,i)=>{const x=list[i-(4-list.length)];b.hidden=!x;b.textContent=x?x[0]:'';b.classList.toggle('go',i-(4-list.length)===main);acts.set(b,x&&x[1])});return btns[4-list.length+main]};
 
 // Video. One YouTube player is kept, and only its video changes.
-let yt=null,ytReady=false,want='',apiAsked=false,failed=new Set();
+let yt=null,ytReady=false,want='',apiAsked=false,failed=new Set(),plain=false; // plain: use youtube.com, after youtube-nocookie.com was refused
 const cue=()=>{if(!ytReady||!want)return;try{if(yt.lifted!==want){yt.lifted=want;yt.loadVideoById(want)}yt.mute();yt.playVideo()}catch(e){}};
 const askApi=()=>{if(apiAsked)return;apiAsked=true;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{apiAsked=false;note='No video: check the connection.';draw(true)};document.head.append(s)};
 self.onYouTubeIframeAPIReady=()=>make();
@@ -74,11 +74,11 @@ const make=()=>{
  if(yt||!want||!self.YT||!YT.Player)return;
  let h=$('ythold');if(!h){h=document.createElement('div');h.id='ythold';vid.replaceChildren(h)}
  const first=want;
- yt=new YT.Player(h,{width:'100%',height:'100%',host:'https://www.youtube-nocookie.com',videoId:first,
+ yt=new YT.Player(h,{width:'100%',height:'100%',host:plain?'https://www.youtube.com':'https://www.youtube-nocookie.com',videoId:first,
   playerVars:{autoplay:1,mute:1,playsinline:1,controls:0,rel:0,disablekb:1,fs:0,origin:location.origin},
   events:{onReady:()=>{ytReady=true;yt.lifted=first;yt.getIframe().tabIndex=-1;cue();refocus()},
    onStateChange:e=>{if(e.data===0){yt.seekTo(0);yt.playVideo()}if(e.data===1&&note){note='';draw(true)}refocus()},
-   onError:e=>{failed.add(yt.lifted||first);note='YouTube error '+e.data;
+   onError:e=>{if(!plain){plain=true;try{yt.destroy()}catch(x){}yt=null;ytReady=false;make();refocus();return}failed.add(yt.lifted||first);note='YouTube error '+e.data;
     if(scr==='set'){const v=cur().ex.views,o=v.findIndex(x=>!failed.has(x.yt));if(o>=0){view=o;draw(true)}else{note='No video for this one';draw(true)}}else draw(true)}}});
 };
 const film=id=>{ // id: a YouTube id, a file name, or nothing

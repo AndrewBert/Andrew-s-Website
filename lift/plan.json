@@ -3,12 +3,12 @@
   "name": "Workout C",
   "exercises": [
     { "name": "One-arm row", "full": "Single Arm Dumbbell Row (Elbow-In)", "side": "each arm", "cue": "Elbow close to your side", "reps": [10, 12], "left": [2, 1, 0], "rest": 90,
-      "views": [ { "yt": "jHMkcYbECkA", "by": "Dr. Jacob Goodin" }, { "yt": "2AUbzsDCgaQ", "by": "Horton Barbell" } ] },
+      "views": [ { "yt": "jHMkcYbECkA", "by": "Dr. Jacob Goodin" }, { "yt": "2gBkXmUZJIA", "by": "Galaxia Planchez" } ] },
     { "name": "Romanian deadlift", "full": "Dumbbell Romanian Deadlift", "side": "", "cue": "Hips back, weights close to your legs", "reps": [7, 9], "left": [3, 2, 2, 1], "rest": 120,
-      "views": [ { "yt": "IJdUtnxAmNo", "by": "Dr. Jacob Goodin" }, { "yt": "fePkoHNOOS0", "by": "SET FOR SET" } ] },
+      "views": [ { "yt": "IJdUtnxAmNo", "by": "Dr. Jacob Goodin" }, { "yt": "mv4QKppVeW8", "by": "Annie Miller" } ] },
     { "name": "Overhead triceps", "full": "Standing Single Arm Dumbbell Overhead Triceps Extension", "side": "each arm", "cue": "Only the elbow moves", "reps": [14, 16], "left": [1, 0, 0], "rest": 90,
-      "views": [ { "yt": "lUKXtm-i21U", "by": "OPEX Fitness" }, { "yt": "kCw5wY78y0U", "by": "YouTube" } ] },
+      "views": [ { "yt": "lUKXtm-i21U", "by": "OPEX Fitness" }, { "yt": "kCw5wY78y0U", "by": "Kurtis Ackerman" } ] },
     { "name": "Calf raise", "full": "Standing Dumbbell Calf Raise", "side": "", "cue": "All the way up, slow down", "reps": [14, 16], "left": [1, 0, 0, 0], "rest": 60,
-      "views": [ { "yt": "hPA98_r-6e4", "by": "Horton Barbell" }, { "yt": "H6WptvjXkgw", "by": "YouTube" } ] }
+      "views": [ { "yt": "ADIDoYt_ko4", "by": "OPEX Fitness" }, { "yt": "27-I7YU0-J8", "by": "Strong With Stef" } ] }
   ]
 }
