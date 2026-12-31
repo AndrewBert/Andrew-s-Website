@@ -28,16 +28,18 @@ Nothing here needs a build step, an account or a key. The only thing to install 
 
 ## Go back to the working version
 
-| Name | What it marks | Commit |
-| --- | --- | --- |
-| `glasses-v3` | Version 3 of the page, with both recipes saved. **Go back to this one** | page code last changed in `fbd4c71` |
-| `glasses-first-cook` | The page and the recipe used for most of the first full cook, on Dec 29. Reset and Skip went online near the end of it | `b06ff4a` |
+| Commit | What it holds |
+| --- | --- |
+| `33861d1` | Version 3 of the page, with both recipes saved. **Go back to this one** |
+| `b06ff4a` | The page and the recipe used for most of the first full cook, on Dec 29. Reset and Skip went online near the end of it |
+
+These commits are on `main`, so they stay in its history. Never rewrite that history. No tag marks them yet.
 
 To put version 3 of the page back:
 
-1. `git fetch --tags && git checkout glasses-v3 -- glasses/index.html` (with no tag, use `fbd4c71`)
+1. `git checkout 33861d1 -- glasses/index.html`, from the top folder of the repository
 2. Set `VERSION` in `index.html` and the number in `version.txt` to one more than the number that is online now. An open page only moves to a higher number.
-3. Run `node test.mjs` in this folder. Then commit and push to `main`.
+3. Run the key-press test (`npm install jsdom && node test.mjs` in this folder). Then commit and push to `main`.
 
 This leaves the recipe alone. To put a recipe back, see "Load a recipe" in `README.md`.
 
