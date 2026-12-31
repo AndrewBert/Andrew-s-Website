@@ -1,14 +1,19 @@
 {
-  "id": "c1-workout-c",
+  "id": "workout-c-2026-12-31",
   "name": "Workout C",
+  "from": "2026-12-31",
   "exercises": [
-    { "name": "One-arm row", "full": "Single Arm Dumbbell Row (Elbow-In)", "side": "each arm", "cue": "Elbow close to your side", "reps": [10, 12], "left": [2, 1, 0], "rest": 90,
-      "views": [ { "yt": "2gBkXmUZJIA", "by": "Galaxia Planchez", "tall": true }, { "yt": "jHMkcYbECkA", "by": "Dr. Jacob Goodin" } ] },
-    { "name": "Romanian deadlift", "full": "Dumbbell Romanian Deadlift", "side": "", "cue": "Hips back, weights close to your legs", "reps": [7, 9], "left": [3, 2, 2, 1], "rest": 120,
-      "views": [ { "yt": "hu3jRvTc_po", "by": "Andrew Kwong", "tall": true }, { "yt": "IJdUtnxAmNo", "by": "Dr. Jacob Goodin" }, { "yt": "mv4QKppVeW8", "by": "Annie Miller" } ] },
-    { "name": "Overhead triceps", "full": "Standing Single Arm Dumbbell Overhead Triceps Extension", "side": "each arm", "cue": "Only the elbow moves", "reps": [14, 16], "left": [1, 0, 0], "rest": 90,
-      "views": [ { "yt": "kCw5wY78y0U", "by": "Kurtis Ackerman", "tall": true }, { "yt": "lUKXtm-i21U", "by": "OPEX Fitness" } ] },
-    { "name": "Calf raise", "full": "Standing Dumbbell Calf Raise", "side": "", "cue": "All the way up, slow down", "reps": [14, 16], "left": [1, 0, 0, 0], "rest": 60,
-      "views": [ { "yt": "C8gR_i25oI0", "by": "Girls Gone Strong", "tall": true }, { "yt": "ADIDoYt_ko4", "by": "OPEX Fitness" }, { "yt": "27-I7YU0-J8", "by": "Strong With Stef" } ] }
+    { "name": "One-arm row", "full": "Single Arm Dumbbell Row (Elbow-In)", "side": "each arm", "per": "", "rest": 90,
+      "sets": ["w25x10", "w40x5", "50x10-12@2", "50x10-12@1", "50x10-12@0"],
+      "views": [{"yt": "2gBkXmUZJIA", "by": "Galaxia Planchez", "tall": true}, {"yt": "jHMkcYbECkA", "by": "Dr. Jacob Goodin"}] },
+    { "name": "Romanian deadlift", "full": "Dumbbell Romanian Deadlift", "side": "", "per": "each hand", "rest": 120,
+      "sets": ["w10x10", "w45x5", "65x7-9@3", "65x7-9@2", "60x7-9@2", "65x7-9@1"],
+      "views": [{"yt": "hu3jRvTc_po", "by": "Andrew Kwong", "tall": true}, {"yt": "IJdUtnxAmNo", "by": "Dr. Jacob Goodin"}, {"yt": "mv4QKppVeW8", "by": "Annie Miller"}] },
+    { "name": "Overhead triceps", "full": "Standing Single Arm Dumbbell Overhead Triceps Extension", "side": "each arm", "per": "", "rest": 90,
+      "sets": ["14-16@1", "14-16@0", "14-16@0"],
+      "views": [{"yt": "kCw5wY78y0U", "by": "Kurtis Ackerman", "tall": true}, {"yt": "lUKXtm-i21U", "by": "OPEX Fitness"}] },
+    { "name": "Calf raise", "full": "Standing Dumbbell Calf Raise", "side": "", "per": "each hand", "rest": 60,
+      "sets": ["14-16@1", "14-16@0", "14-16@0", "14-16@0"],
+      "views": [{"yt": "C8gR_i25oI0", "by": "Girls Gone Strong", "tall": true}, {"yt": "ADIDoYt_ko4", "by": "OPEX Fitness"}, {"yt": "27-I7YU0-J8", "by": "Strong With Stef"}] }
   ]
 }

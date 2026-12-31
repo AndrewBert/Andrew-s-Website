@@ -19,13 +19,13 @@ button{font:inherit;color:inherit;cursor:pointer}[hidden]{display:none!important
 .tall #vid{grid-row:1/3;width:auto;height:100cqh;margin:0}.tall #main{padding:2.5cqw 2.5cqw 0}
 .tall .acts{flex-direction:column;margin:0;padding:0 2.5cqw 2.5cqw}.tall .acts button{flex:none;min-height:12cqw}
 .tall .top,.tall .nums{display:block}.tall .top span{display:block;line-height:1.15;margin-bottom:1cqw}.tall .top span+span{color:#fff;font-weight:400}
-.tall .nums{white-space:normal;font-size:14cqw;color:#ffd84d}.tall .nums small{display:block;color:#fff;font-size:5cqw;line-height:1.15}.tall .nums #film{color:#ffe58a}.tall p{font-size:5cqw;margin-top:1.4cqw}
+.tall .nums{white-space:normal;font-size:8cqw}.tall .nums span{display:block}.tall .lb{font-size:14cqw}.tall .nums .none{font-size:8cqw;margin:1cqw 0}.tall .nums small{color:#fff;font-size:5cqw;line-height:1.15}.tall .lb small,.tall .side{display:block}.tall .nums #film{display:block;color:#ffe58a}.tall p{font-size:5cqw;margin-top:1.4cqw}
 #hold{height:100%}#vid iframe,#vid video,#vid img{object-fit:contain;display:block;width:100%;height:100%;border:0}#vid #still{object-fit:cover}
 .top{display:flex;justify-content:space-between;font-size:5cqw;font-weight:600;color:#ffe58a}
 .app h2{font-size:8.4cqw;line-height:1.05;margin:.6cqw 0;font-weight:700}
 .app p{margin:0;font-size:5.6cqw;line-height:1.2}
 .nums{display:flex;gap:4cqw;align-items:baseline;font-size:9.5cqw;line-height:1.05;font-weight:800;white-space:nowrap}
-.nums small{font-size:5.4cqw;font-weight:600}.nums #film{font-size:4.2cqw;margin-left:auto;color:#ffe58a}
+.nums small{font-size:5cqw;font-weight:600}.nums .lb{color:#ffd84d}.nums .none{font-size:7cqw}.nums #film{font-size:4.2cqw;margin-left:auto;color:#ffe58a}
 .big{font-size:32cqw;line-height:1;font-weight:800;color:#ffd84d;font-variant-numeric:tabular-nums;margin:3cqw 0}
 .list{margin:2cqw 0 0;padding:0;list-style:none;font-size:5.6cqw;line-height:1.25}
 .two{display:flex;gap:9cqw;font-size:5cqw;line-height:1}.two b{display:block;font-size:17cqw;color:#ffd84d}.tight{font-size:4.6cqw;margin:0}.tight li{padding:.5cqw 0!important}.list li{display:flex;justify-content:space-between;gap:3cqw;padding:1.1cqw 0}.list b{color:#ffd84d;white-space:nowrap}
@@ -47,21 +47,25 @@ section h3{font-size:21px;margin:26px 0 6px}ul{padding-left:22px;margin:0}a{colo
 <h1>Your next set, in your glasses</h1>
 <div id="view"><div id="lens"></div></div>
 <div class="pad"><button data-g="left">Swipe left</button><button class="pinch" data-g="pinch">Pinch</button><button data-g="right">Swipe right</button><button data-g="back" style="grid-column:1/-1">Back gesture</button></div>
-<p>Pinch presses the white button. Swipe left or right moves it. The page only remembers which set you are on. Log your sets in your own app.</p>
+<p>Pinch presses the white button. Swipe left or right moves it. Weights and reps are copied from MacroFactor. Log your sets there. This page only remembers which set you are on.</p>
 <section><h3>The videos</h3><p>They play from YouTube, in YouTube's own player.</p><ul id="credits"></ul></section>
 </main>
 <script>{
-// The workout is in plan.json. A new id starts a new workout. It holds no weights.
-const VERSION=8; // add one here and in version.txt with every change, so open glasses load it by themselves
+// The workout is in plan.json. A new id starts a new workout. Its sets are copied from MacroFactor screenshots, never worked out:
+// "w25x10" is a warm-up, "50x10-12@2" is 50 lb for 10 to 12 reps with 2 left, "14-16@1" has no weight because MacroFactor gives none.
+const VERSION=9; // add one here and in version.txt with every change, so open glasses load it by themselves
 const $=i=>document.getElementById(i),lens=$('lens'),root=document.documentElement,KEY='lift-place-1';
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// How a set reads: its name, its weight, its reps.
+const called=c=>c.s.warm?`Warm-up ${c.s.no} of ${c.ex.warm}`:`Set ${c.s.no} of ${c.ex.work}`;
+const load1=c=>c.s.lb?c.s.lb+' lb':'Pick your weight';
 const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
-const say=t=>{try{speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t))}catch(e){}};
 const onGlasses=()=>location.hash==='#lens'||matchMedia('(min-width:300px) and (min-aspect-ratio:4/5) and (max-aspect-ratio:5/4)').matches;
 const glasses=()=>root.classList.contains('glasses');
 let offline=false,P=null,flat=[],trouble='',run=null,scr='wait',view=0,note='',quiet=0,last=0;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(run))}catch(e){}};
 const cur=()=>flat[Math.min(run?run.done:0,flat.length-1)];
+const old=()=>Date.now()-new Date(P.from+'T00:00')>3*864e5?'Old numbers. ':'';
 const left=()=>run&&run.restEnd?Math.max(0,Math.ceil((run.restEnd-Date.now())/1000)):0;
 
 // Buttons are made once and never replaced, so the glasses keep the selection.
@@ -73,17 +77,21 @@ const refocus=()=>{if(glasses()&&!held())mark.focus({preventScroll:true})};
 // list: [label, action], shown left to right. main: which one starts selected.
 const buttons=(list,main=list.length-1)=>{btns.forEach((b,i)=>{const x=list[i-(4-list.length)];b.hidden=!x;b.textContent=x?x[0]:'';b.classList.toggle('go',i-(4-list.length)===main);acts.set(b,x&&x[1])});return btns[4-list.length+main]};
 
+// The page never makes a sound: he plays music through the glasses, and one sound from here can pause it (Dec 31).
+// So the player is silent from its first moment and nothing speaks. Never add unMute, setVolume or speech.
 // Video. One YouTube player is kept, and only its video changes. It is made while the first screen shows,
 // because the glasses' connection is slow (Meta: about 500 kbit/s) and the player alone takes many seconds.
-let yt=null,ytReady=false,want='',apiAsked=false,failed=new Set(),state=-1,since=0,tries=0,loud=false,first0='';
+let yt=null,ytReady=false,want='',apiAsked=false,failed=new Set(),state=-1,since=0,tries=0,first0='';
 const playing=()=>state===1;
-const cue=()=>{if(!ytReady||!want)return;try{if(yt.lifted!==want){yt.lifted=want;yt.loadVideoById(want)}loud||yt.mute();yt.playVideo()}catch(e){}};
-const askApi=()=>{if(apiAsked||noYT)return;apiAsked=true;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{apiAsked=false;s.remove();note='No connection to YouTube';draw(true)};document.head.append(s)};
+const cue=()=>{if(!ytReady||!want)return;try{if(yt.lifted!==want){yt.lifted=want;yt.loadVideoById(want)}yt.mute();yt.playVideo()}catch(e){}};
+const askApi=()=>{if(apiAsked||noYT||videoOff&&!check)return;apiAsked=true;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{apiAsked=false;s.remove();note='No connection to YouTube';draw(true)};document.head.append(s)};
 self.onYouTubeIframeAPIReady=()=>make();
 let noYT=false; // true while the video check measures downloads
+let videoOff=false;try{videoOff=localStorage.getItem('lift-video')==='off'}catch(e){} // his choice: pictures only, so no player is ever loaded
+const setOff=x=>{videoOff=x;try{localStorage.setItem('lift-video',x?'off':'on')}catch(e){}if(x)dropYT();else if(P){askApi();make()}};
 const dropYT=()=>{try{if(yt)yt.destroy()}catch(e){}yt=null;ytReady=false;state=-1;hold.replaceChildren()};
 const make=()=>{
- const id=want||first0;if(yt||noYT||!id||!self.YT||!YT.Player)return;
+ const id=want||first0;if(yt||noYT||videoOff&&!check||!id||!self.YT||!YT.Player)return;
  let h=$('ythold');if(!h){h=document.createElement('div');h.id='ythold';hold.replaceChildren(h)}
  yt=new YT.Player(h,{width:'100%',height:'100%',videoId:id,
   playerVars:{autoplay:want?1:0,mute:1,playsinline:1,controls:0,rel:0,disablekb:1,fs:0,iv_load_policy:3,origin:location.origin},
@@ -92,18 +100,17 @@ const make=()=>{
    onError:e=>{if(!want){yt.lifted='';return}failed.add(yt.lifted);state=-1;note='YouTube error '+e.data;
     if(scr==='set'){const o=cur().ex.views.findIndex(x=>!failed.has(x.yt));if(o>=0)view=o;else note='No video for this one'}draw(true)}}});
 };
-// A film that has not started is asked again every second: first without sound, then with quiet sound. The #lens preview stays silent.
-const nudge=()=>{if(!want||!ytReady||playing()||state===3||++tries>12)return;if(tries===5)louder();cue()};
-const louder=()=>{if(location.hash==='#lens')return;loud=true;try{yt.unMute();yt.setVolume(5)}catch(e){}};
-const byPinch=()=>{hold.hidden=false;still.hidden=true;louder();tries=0;cue()}; // inside the pinch itself
+// A film that has not started is asked again every second, always without sound.
+const nudge=()=>{if(!want||!ytReady||playing()||state===3||++tries>12)return;cue()};
+const byPinch=()=>{hold.hidden=false;still.hidden=true;tries=0;cue()}; // inside the pinch itself
 let stalled=0; // when the player began to wait for data
 const waiting=()=>state===3&&!!stalled&&performance.now()-stalled>12000;
 const stuck=()=>!!want&&ytReady&&!playing()&&state!==3&&tries>7;
 const secs=()=>Math.round((performance.now()-since)/1000);
-const status=()=>{const p=$('film');if(!p)return;p.textContent=!want||playing()?'':stuck()?'Not started':`Loading ${secs()} s`;
+const status=()=>{const p=$('film');if(!p)return;p.textContent=videoOff||!want||playing()?'':stuck()?'Not started':`Loading ${secs()} s`;
  if(scr==='set'&&stuck()!==wasStuck){wasStuck=stuck();draw(true)}};
 // Until the player is ready, or if it will not start, three pictures that YouTube makes from the same video take turns.
-const frames=()=>{const on=!!want&&!check&&!playing()&&(!ytReady||stuck()||waiting());still.hidden=!on;if(want&&!check)hold.hidden=on;
+const frames=()=>{const on=!!want&&!check&&!playing()&&(videoOff||!ytReady||stuck()||waiting());still.hidden=!on;if(want&&!check)hold.hidden=on;
  if(on)still.src=`https://i.ytimg.com/vi/${want}/hq${Math.floor(performance.now()/1200)%3+1}.jpg`};
 let wasStuck=false;
 const film=(id,tall)=>{ // id: a YouTube id, or nothing. tall: an upright video
@@ -158,17 +165,17 @@ async function runCheck(){
  me.result=/plays/.test(y)?1:play==='plays'?2:plays?6:4;
  note='';film('');me.now='';draw();
 }
-const endCheck=()=>{check=null;noYT=false;note='';clip.pause();clip.removeAttribute('src');home()};
+const endCheck=()=>{check=null;noYT=false;if(videoOff)dropYT();note='';clip.pause();clip.removeAttribute('src');home()};
 function draw(keep){
  let h='',m,f='';const c=run||P?cur():null,ex=c&&c.ex;
  if(scr==='wait'){h=`<h2>${trouble||'Getting the workout'}</h2>`;m=buttons([[trouble?'Try again':'Wait',()=>{trouble='';draw();load()}]])}
  else if(scr==='home'){
   const mid=run&&run.done;
-  h=`<div class="top" style="align-items:baseline"><h2 style="font-size:12cqw;color:#fff">${esc(P.name)}</h2><span>v${VERSION}</span></div><ul class="list">${P.exercises.map(e=>`<li><span>${esc(e.name)}</span><b>${e.left.length} × ${e.reps.join('–')}</b></li>`).join('')}</ul>${offline?'<p style="margin-top:3cqw;color:#ffe58a">No internet on your glasses right now, so videos can\'t load.</p>':''}`;
-  const l=[['Video check',()=>{check=null;note='';noYT=true;dropYT();go('test')}]];if(mid)l.push(['Start over',()=>{run=null;begin()}]);l.push([mid?'Carry on':'Start',begin]);m=buttons(l);
+  h=`<div class="top" style="align-items:baseline"><h2 style="font-size:12cqw;color:#fff">${esc(P.name)}</h2><span>v${VERSION}</span></div><ul class="list">${P.exercises.map(e=>`<li><span>${esc(e.name)}</span><b>${e.work} × ${e.list[e.warm].reps.join('–')}</b></li>`).join('')}</ul><p style="margin-top:2.4cqw">${old()}Weights from MacroFactor, ${new Date(P.from+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})}.</p>${offline?'<p style="margin-top:1.4cqw;color:#ffe58a">No internet on your glasses right now, so videos can\'t load.</p>':''}`;
+  const l=[[videoOff?'Video: off':'Video: on',()=>{check=null;note='';noYT=true;dropYT();go('test')}]];if(mid)l.push(['Start over',()=>{run=null;begin()}]);l.push([mid?'Carry on':'Start',begin]);m=buttons(l);
  }else if(scr==='test'){
   f=null;const c=check;
-  if(!c){h=`<h2 style="font-size:12cqw">Video check</h2><p>It runs by itself for up to 3 minutes. Best when you are not on a call.</p>`;m=buttons([['Back',endCheck],['Run it',runCheck]])}
+  if(!c){h=`<h2 style="font-size:12cqw">Video is ${videoOff?'off':'on'}</h2><p>${videoOff?'You see three pictures of each lift, taking turns.':'The videos make no sound. If your music still stops, turn video off. You then see pictures of each lift.'}</p><p style="margin-top:3cqw">Video check takes up to 3 minutes, best with no call on.</p>`;m=buttons([['Check',runCheck],['Back',endCheck],[videoOff?'Turn on':'Turn off',()=>{noYT=false;setOff(!videoOff);endCheck()}]])}
   else if(c.now){h=`<div class="top"><span>${esc(c.now)}</span><span id="tick"></span></div>`;m=buttons([['Stop',endCheck]])}
   else{const v=/Chrome\/(\d+)/.exec(navigator.userAgent);
    const L=[...c.lines,['Speed '+c.speed+' kbit/s',(v?'Chrome '+v[1]:'')+(document.hidden?', hidden':'')]].map(l=>`<li><span>${l[0]}</span><b>${esc(l[1])}</b></li>`).join('');
@@ -177,15 +184,17 @@ function draw(keep){
    m=buttons([['Run again',runCheck],['Done',endCheck]])}
  }else if(scr==='set'){
   const v=ex.views[view]||ex.views[0];f=failed.has(v.yt)?'':v.yt;
-  h=`<div class="top"><span>${esc(ex.name)}</span><span>Set ${c.n+1} of ${ex.left.length}</span></div><div class="nums"><span>${ex.reps.join('–')} <small>reps${ex.side?', '+esc(ex.side):''}</small></span><small id="film"></small></div><p>${esc(f?'':note?note+'. ':'')}${ex.left[c.n]?`Stop with ${ex.left[c.n]} left in you.`:"Go until you can't do another."}</p>`;
+  const S=c.s;
+  h=`<div class="top"><span>${esc(ex.name)}</span><span>${called(c)}</span></div><div class="nums"><span class="lb${S.lb?'':' none'}">${load1(c)}${S.lb&&ex.per?` <small>${esc(ex.per)}</small>`:''}</span><span class="reps">${S.reps.join('–')} <small>reps</small>${ex.side?` <small class="side">${esc(ex.side)}</small>`:''}</span><small id="film"></small></div><p>${esc(f?'':note?note+'. ':'')}${S.left===null?'':S.left?`Stop with ${S.left} left in you.`:"Go until you can't do another."}</p>`;
   wasStuck=f===want&&stuck();const l=[];if(wasStuck)l.push(['Play video',byPinch]);else if(ex.views.filter(x=>!failed.has(x.yt)).length>1)l.push(['Other angle',()=>{view=(view+1)%ex.views.length;draw(true)}]);
   l.push(['Back',back],['Set done',setDone]);m=buttons(l);
  }else if(scr==='rest'){
   const same=c.n>0;
-  h=`<div class="top"><span>Rest</span><span>${run.done} of ${flat.length} sets done</span></div><div class="big" id="clock">${mmss(left())}</div><h2>${same?`Set ${c.n+1}`:'Next: '+esc(ex.name)}</h2><p>${ex.reps.join('–')} reps${ex.side?', '+esc(ex.side):''}</p>`;
+  const k=called(c).replace(/ of \d+$/,'');
+  h=`<div class="top"><span>Rest</span><span>${run.done} of ${flat.length} done</span></div><div class="big" id="clock">${mmss(left())}</div><h2>${same?k:'Next: '+esc(ex.name)}</h2><p>${same?'':k+'. '}<b style="color:#ffd84d">${load1(c)}</b>${c.s.lb&&ex.per?' '+esc(ex.per):''}, ${c.s.reps.join('–')} reps${ex.side?', '+esc(ex.side):''}</p>`;
   m=buttons([['+30 s',()=>{run.restEnd+=3e4;save();draw(true)}],['Back',undo],['Go now',ready]]);
  }else if(scr==='end'){
-  h=`<h2 style="font-size:15cqw;margin-top:14cqw">All ${flat.length} sets done</h2><p>${esc(P.name)} is finished.</p>`;
+  h=`<h2 style="font-size:15cqw;margin-top:14cqw">All ${flat.filter(x=>!x.s.warm).length} sets done</h2><p>${esc(P.name)} is finished.</p>`;
   m=buttons([['Back',undo],['Finish',()=>{run=null;save();home()}]]);
  }
  if(f!==null)film(f,scr==='set'&&(ex.views[view]||ex.views[0]).tall);if(scr==='test'&&(!check||!check.now))vid.hidden=true;
@@ -204,9 +213,10 @@ function begin(){
 }
 const undo=()=>{run.done=Math.max(0,run.done-1);ready()};
 const back=()=>{if(run.done)undo();else home()};
-const setDone=()=>{const e=cur().ex;run.done++;
- if(run.done>=flat.length){run.restEnd=0;save();say('Workout done. Nice work.');show('end')}else{run.restEnd=Date.now()+e.rest*1000;save();show('rest')}};
-addEventListener('popstate',e=>{if(!P)return;if(e.state&&e.state.in){if(scr==='home')begin()}else if(scr!=='home'){check=null;noYT=false;show('home')}});
+const setDone=()=>{const e=cur().ex,w=cur().s.warm; // 45 s after a warm-up
+ run.done++;
+ if(run.done>=flat.length){run.restEnd=0;save();show('end')}else{run.restEnd=Date.now()+(w?45:e.rest)*1000;save();show('rest')}};
+addEventListener('popstate',e=>{if(!P)return;if(e.state&&e.state.in){if(scr==='home')begin()}else if(scr!=='home'){check=null;noYT=false;if(videoOff)dropYT();show('home')}});
 try{history.replaceState({},'')}catch(e){}
 
 const press=b=>{const t=performance.now();if(b.hidden||t<quiet||t-last<180)return;last=t;acts.get(b)()};
@@ -224,7 +234,7 @@ addEventListener('keydown',e=>{
 for(const t of['focus','pageshow','blur'])addEventListener(t,()=>setTimeout(refocus,30)); // blur: the video frame took the focus
 
 setInterval(()=>{
- if(scr==='rest'){const l=left(),c=$('clock');if(!l){quiet=performance.now()+700;ready();const x=cur();say(x.n?`Set ${x.n+1}. ${x.ex.reps.join(' to ')} reps.`:`Next, ${x.ex.name}.`)}else c.textContent=mmss(l)}
+ if(scr==='rest'){const l=left(),c=$('clock');if(!l){quiet=performance.now()+700;ready()}else c.textContent=mmss(l)}
  if(scr==='set')status();
  {const k=$('tick');if(k&&check)k.textContent=check.now==='YouTube'?secs()+' s':check.d?kb(check.d.n)+' KB in':''}
 },500);
@@ -232,7 +242,9 @@ setInterval(nudge,1000);setInterval(frames,400);
 
 async function load(){
  try{const a=await fetch('plan.json?t='+Date.now(),{cache:'no-store'});if(!a.ok)throw 0;const p=await a.json();
-  P=p;flat=p.exercises.flatMap(ex=>ex.left.map((_,n)=>({ex,n})));
+  P=p;for(const e of p.exercises){let w=0,k=0;e.list=e.sets.map(t=>{const m=/^(w)?(?:(\d+(?:\.\d+)?)x)?(\d+(?:-\d+)?)(?:@(\d+))?$/.exec(t);if(!m)throw 0;
+   return{warm:!!m[1],lb:m[2]||'',reps:m[3].split('-'),left:m[4]===undefined?null:+m[4],no:m[1]?++w:++k}});e.warm=w;e.work=k}
+  flat=p.exercises.flatMap(ex=>ex.list.map((s,n)=>({ex,n,s})));
   let r=null;try{r=JSON.parse(localStorage.getItem(KEY))}catch(e){}run=r&&r.plan===p.id&&Date.now()-r.at<6*36e5?r:null;
   $('credits').innerHTML=p.exercises.map(e=>`<li>${esc(e.full)}: ${e.views.map((v,i)=>`<a href="https://www.youtube.com/watch?v=${encodeURIComponent(v.yt)}">${esc(v.by==='YouTube'?'second angle':v.by)}</a>`).join(', ')}</li>`).join('');
   show('home');first0=cur().ex.views[0].yt;setTimeout(()=>{if(scr!=='test'){askApi();make()}},6000);
