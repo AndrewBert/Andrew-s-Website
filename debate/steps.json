@@ -1,0 +1,436 @@
+[
+{
+"clip": "open",
+"a": 527.45,
+"b": 533.0,
+"who": "both",
+"label": "Is it a contradiction?"
+},
+{
+"say": "meet",
+"dur": 10.03,
+"cues": [
+[
+0.25,
+2.59,
+"s1",
+"If that part lost you, it was not your fault."
+],
+[
+3.09,
+5.73,
+"s1b",
+"They are using one word, murder, in two different ways."
+],
+[
+6.23,
+9.68,
+"s1c",
+"Here is what they agree on, what holds up, and what nobody answered."
+]
+]
+},
+{
+"say": "agree",
+"dur": 3.25,
+"cues": [
+[
+0.25,
+2.9,
+"s2",
+"First, something they agree on. It goes by fast."
+]
+]
+},
+{
+"clip": "agree",
+"a": 242.3,
+"b": 247.1,
+"who": "both",
+"label": "Listen for what Parker does not fight"
+},
+{
+"say": "split",
+"dur": 13.83,
+"cues": [
+[
+0.25,
+8.71,
+"s2b",
+"So that part is settled between them. From conception, it is a living human organism. The long part about brain death does not change that."
+],
+[
+9.21,
+13.48,
+"s3",
+"The real question is this. When does a human life count fully, the way you do?"
+]
+]
+},
+{
+"clip": "views",
+"a": 49.0,
+"b": 61.6,
+"who": "both",
+"label": "Each side, in their own words"
+},
+{
+"say": "lines",
+"dur": 13.61,
+"cues": [
+[
+0.25,
+1.66,
+"s3h",
+"Hayden says, from day one."
+],
+[
+2.16,
+8.42,
+"s3p",
+"Parker says, once there is a mind that can feel and experience things. He puts that at twenty to twenty-four weeks."
+],
+[
+8.92,
+13.26,
+"s3q",
+"Before that, he says, the pregnant person's right over their own body comes first."
+]
+]
+},
+{
+"say": "story",
+"dur": 12.48,
+"cues": [
+[
+0.25,
+7.81,
+"s4",
+"Now the big fight. Hayden tells a story. A man hides abortion pills in his pregnant girlfriend's pancakes. She wanted the baby."
+],
+[
+8.31,
+12.13,
+"s4b",
+"Parker says that is murder. But he also says it is not a person yet."
+]
+]
+},
+{
+"clip": "goldfish",
+"a": 684.0,
+"b": 699.4,
+"who": "both",
+"label": "The clash"
+},
+{
+"say": "rules",
+"dur": 41.66,
+"cues": [
+[
+0.25,
+2.97,
+"s5",
+"So, is that a contradiction? Look at the two rules."
+],
+[
+3.47,
+5.81,
+"s5h",
+"Hayden's rule. Murder is killing a person."
+],
+[
+6.31,
+10.03,
+"s5p",
+"Parker's rule. Murder is ending a human life without a good reason."
+],
+[
+10.53,
+11.9,
+"s6",
+"Let's test Parker's rule."
+],
+[
+12.4,
+16.24,
+"s6a",
+"The pancakes. A human life? Yes. A good reason? No. So, murder."
+],
+[
+16.74,
+19.59,
+"s6b",
+"A goldfish. Not a human life. So, not murder."
+],
+[
+20.09,
+27.34,
+"s6c",
+"An early abortion. A human life? Yes. But he counts the right over your own body as a good reason. So, not murder."
+],
+[
+27.84,
+35.4,
+"s6d",
+"Every answer follows his rule. So on this point, Parker is right. You can think it is a bad rule. But it does not contradict itself."
+],
+[
+35.9,
+41.31,
+"s6e",
+"Hayden came around on some of this. In his pinned comment, he says he misunderstood Parker at times."
+]
+]
+},
+{
+"say": "law",
+"dur": 18.87,
+"cues": [
+[
+0.25,
+6.8,
+"s7",
+"Hayden also said that a murder charge needs a legal person. In California, the state he picked, it does not."
+],
+[
+7.3,
+18.52,
+"s7b",
+"The law there says, a human being, or a fetus. And it leaves out an abortion that the pregnant person agrees to. That does not prove the rule is right. It shows that a real law can work that way."
+]
+]
+},
+{
+"say": "baby",
+"dur": 6.51,
+"cues": [
+[
+0.25,
+6.16,
+"s8",
+"But some of the confusion is on Parker. They talk about babies born very early. Here are two of his answers."
+]
+]
+},
+{
+"clip": "person",
+"a": 325.45,
+"b": 331.1,
+"who": "parker",
+"label": "First answer"
+},
+{
+"clip": "notperson",
+"a": 514.6,
+"b": 519.6,
+"who": "parker",
+"label": "Three minutes later"
+},
+{
+"say": "flip",
+"dur": 19.86,
+"cues": [
+[
+0.25,
+9.57,
+"s8c",
+"Person. Then, not a person. The two can fit. The first is about babies close to his line. The second is about a baby born at twenty-one weeks, before it."
+],
+[
+10.07,
+13.07,
+"s8d",
+"But he never lays that out clearly, so it sounds like a flip."
+],
+[
+13.57,
+19.51,
+"s8e",
+"Hayden adds to it. Parker says, not a person. And Hayden keeps telling him that he said legal person."
+]
+]
+},
+{
+"say": "ivf",
+"dur": 23.63,
+"cues": [
+[
+0.25,
+6.05,
+"s9",
+"Now Hayden's best point. He makes it after the debate, on his own, so Parker does not get to answer here."
+],
+[
+6.55,
+13.66,
+"s9b",
+"Parker's good reason for abortion is the right over your own body. That only works when the life is inside somebody's body."
+],
+[
+14.16,
+20.48,
+"s9c",
+"The early baby in intensive care is not. So that reason is gone, and Parker can say it is wrong to kill him."
+],
+[
+20.98,
+23.28,
+"s9d",
+"Now think of an embryo in a clinic freezer."
+]
+]
+},
+{
+"clip": "freezer",
+"a": 1223.35,
+"b": 1232.05,
+"who": "hayden",
+"label": "After the debate, Hayden alone"
+},
+{
+"say": "owes",
+"dur": 19.18,
+"cues": [
+[
+0.25,
+6.86,
+"s9e",
+"It is not inside anybody's body either. So by Parker's own rule, throwing it away needs some other good reason."
+],
+[
+7.36,
+15.0,
+"s9f",
+"He could say that an early embryo counts for less. But then he has to say how much a human life counts before it has a mind, and why."
+],
+[
+15.5,
+18.83,
+"s9g",
+"In the debate, he says it has some value. He never says how much."
+]
+]
+},
+{
+"say": "gap",
+"dur": 28.23,
+"cues": [
+[
+0.25,
+6.91,
+"s10",
+"Hayden has a gap that is just as big. He works hard to show that it is a human organism. Parker already agreed."
+],
+[
+7.41,
+13.38,
+"s10b",
+"What he does not argue for is the next step. Why is being human, with no mind yet, enough for full rights?"
+],
+[
+13.88,
+22.15,
+"s10c",
+"He says a newborn is not finished growing either. But Parker would say that a newborn already has a mind. So that skips the thing they disagree about."
+],
+[
+22.65,
+27.88,
+"s10d",
+"To be fair, Parker does not argue for his line either. He just says that a mind is what counts."
+]
+]
+},
+{
+"say": "ten",
+"dur": 7.72,
+"cues": [
+[
+0.25,
+7.37,
+"s11",
+"One more spot where they talk past each other. Parker asks if a ten-year-old girl who was raped should be forced to stay pregnant."
+]
+]
+},
+{
+"clip": "force",
+"a": 844.95,
+"b": 858.95,
+"who": "both",
+"label": "Who is doing the forcing?"
+},
+{
+"say": "force2",
+"dur": 17.38,
+"cues": [
+[
+0.25,
+9.08,
+"s11b",
+"That is a fight over the word force. The attacker caused it. But a law that closes the way out is part of it too. On that word, Parker has the stronger case."
+],
+[
+9.58,
+17.03,
+"s11c",
+"It does not tell you if the law is right, though. And Hayden's real answer is in there, just not said plainly. He still would not allow it."
+]
+]
+},
+{
+"say": "board",
+"dur": 29.38,
+"cues": [
+[
+0.25,
+1.62,
+"s12",
+"So here is where it stands."
+],
+[
+2.12,
+8.95,
+"s12a",
+"Settled between them. It is a living human organism from conception. And Parker's rule does not contradict itself."
+],
+[
+9.45,
+20.84,
+"s12b",
+"Not settled. The exact week a mind begins. Big medical groups say the brain wiring needed for pain is not there until about twenty-four weeks. Some researchers think it could be earlier."
+],
+[
+21.34,
+29.03,
+"s12c",
+"Never answered. For Parker: how much does a human life count before it has a mind? For Hayden: why is being human enough on its own?"
+]
+]
+},
+{
+"say": "you",
+"dur": 17.46,
+"cues": [
+[
+0.25,
+5.32,
+"s13",
+"No fact in this video settles those last two. They are about values, so that part is yours."
+],
+[
+5.82,
+12.92,
+"s13b",
+"Ask yourself this. Does a human life count fully before it has ever had a mind? And if not fully, what is enough to outweigh it?"
+],
+[
+13.42,
+17.11,
+"s13c",
+"Answer those two, and you will know whose side you are closer to, and why."
+]
+]
+}
+]
