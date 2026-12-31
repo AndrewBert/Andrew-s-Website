@@ -17,23 +17,38 @@ button{font:inherit;color:inherit;cursor:pointer}[hidden]{display:none!important
 /* A tall one fills the height, and the words and buttons stand beside it. */
 .tall{display:grid;grid-template:1fr auto/56.25cqw 1fr;padding:0}
 .tall #vid{grid-row:1/3;width:auto;height:100cqh;margin:0}.tall #main{padding:2.5cqw 2.5cqw 0}
-.tall .acts{flex-direction:column;margin:0;padding:0 2.5cqw 2.5cqw}.acts.four{gap:1.4cqw}.acts.four button{font-size:4.3cqw;padding:0 .6cqw}.tall .acts.four button{font-size:5.6cqw}.tall .acts{gap:1.6cqw}.tall .acts button{flex:none;min-height:10.4cqw}
-/* No video: the set gets the whole display. */
-.bare .top{font-size:6.6cqw}.bare .nums{display:block;margin-top:5cqw}.bare .nums span{display:block}.bare .lb{font-size:26cqw}.bare .nums .none{font-size:13cqw;margin:4cqw 0}.bare .nums .reps{font-size:15cqw;margin-top:2cqw}.bare .nums small{font-size:7cqw}.bare p{font-size:7cqw;margin-top:3cqw}
-.tall .top,.tall .nums{display:block}.tall .top span{display:block;line-height:1.15;margin-bottom:1cqw}.tall .top span+span{color:#fff;font-weight:400}
-.tall .nums{white-space:normal;font-size:8cqw}.tall .nums span{display:block}.tall .lb{font-size:14cqw}.tall .nums .none{font-size:8cqw;margin:1cqw 0}.tall .nums small{color:#fff;font-size:5cqw;line-height:1.15}.tall .lb small,.tall .side{display:block}.tall .nums #film{display:block;color:#ffe58a}.tall p{font-size:5cqw;margin-top:1.4cqw}
 #hold{height:100%}#vid iframe,#vid video,#vid img{object-fit:contain;display:block;width:100%;height:100%;border:0}#vid #still{object-fit:cover}
-.top{display:flex;justify-content:space-between;font-size:5cqw;font-weight:600;color:#ffe58a}
-.app h2{font-size:8.4cqw;line-height:1.05;margin:.6cqw 0;font-weight:700}
-.app p{margin:0;font-size:5.6cqw;line-height:1.2}
-.nums{display:flex;gap:4cqw;align-items:baseline;font-size:9.5cqw;line-height:1.05;font-weight:800;white-space:nowrap}
-.nums small{font-size:5cqw;font-weight:600}.nums .lb{color:#ffd84d}.nums .none{font-size:7cqw}.nums #film{font-size:4.2cqw;margin-left:auto;color:#ffe58a}
-.big{font-size:32cqw;line-height:1;font-weight:800;color:#ffd84d;font-variant-numeric:tabular-nums;margin:3cqw 0}
+.top{display:flex;justify-content:space-between;font-size:5cqw;font-weight:600}.top span+span{color:#bdbdbd;font-weight:500}
+.app h2{font-size:8cqw;line-height:1.05;margin:.6cqw 0;font-weight:700}
+.app p{margin:0;font-size:5.6cqw;line-height:1.2}.sub{color:#bdbdbd}
+.big{font-size:32cqw;line-height:1;font-weight:700;font-variant-numeric:tabular-nums;margin:3cqw 0}
 .list{margin:2cqw 0 0;padding:0;list-style:none;font-size:5.6cqw;line-height:1.25}
-.two{display:flex;gap:9cqw;font-size:5cqw;line-height:1}.two b{display:block;font-size:17cqw;color:#ffd84d}.tight{font-size:4.6cqw;margin:0}.tight li{padding:.5cqw 0!important}.list li{display:flex;justify-content:space-between;gap:3cqw;padding:1.1cqw 0}.list b{color:#ffd84d;white-space:nowrap}
+.two{display:flex;gap:9cqw;font-size:5cqw;line-height:1}.two b{display:block;font-size:17cqw}.tight{font-size:4.6cqw;margin:0}.tight li{padding:.5cqw 0!important}.list li{display:flex;justify-content:space-between;gap:3cqw;padding:1.1cqw 0}.list b{white-space:nowrap;font-weight:600}
+/* The set list, laid out like the workout app he logs in: Set, Lb, Reps, reps in reserve, a tick box. The current set is large. */
+.bars{display:flex;gap:1.6cqw;margin-bottom:2cqw}.bars i{flex:1;height:1.3cqw;background:#444;border-radius:1cqw;overflow:hidden}.bars i b{display:block;height:100%;background:#8a8a8a}.bars .now{background:#777}.bars .now b{background:#fff}
+.row,.hd{display:grid;grid-template-columns:12cqw 1fr 1.5fr 12cqw 9cqw;gap:1.8cqw;align-items:center;text-align:center;font-size:5.4cqw;line-height:1;margin-top:1.3cqw}
+.hd{font-size:4.2cqw;color:#bdbdbd;margin-top:1.4cqw}
+.no{display:grid;place-items:center;width:8.4cqw;height:8.4cqw;border-radius:50%;background:#3a3a3a;font-size:4.6cqw;font-weight:600;font-style:normal;margin:auto}
+.cell{background:#2b2b2b;border-radius:2cqw;padding:1.7cqw 0;font-weight:500;white-space:nowrap}
+.rir{display:grid;place-items:center;width:7.6cqw;height:7.6cqw;border-radius:50%;background:#f2a93b;color:#000;font-size:4.6cqw;font-weight:700;font-style:normal;margin:auto}.rir.low{background:#ff5a62}
+.box{width:6.4cqw;height:6.4cqw;border:.6cqw solid #999;border-radius:1.4cqw;margin:auto;display:grid;place-items:center;font-size:5cqw;font-weight:800}
+.done{opacity:.55}.done .box{background:#fff;border-color:#fff;color:#000}
+.cur{font-size:10cqw}.cur .cell{background:#3d3d3d;font-weight:800;padding:2cqw 0}.cur .none{font-size:6.4cqw;padding:4cqw 0}.cur .no{background:#fff;color:#000;width:11cqw;height:11cqw;font-size:6.4cqw}.cur .rir{width:11cqw;height:11cqw;font-size:7cqw}.cur .box{width:8cqw;height:8cqw;border-color:#fff}
+/* Beside a video there is room for the current set only. */
+.nums{display:flex;gap:4cqw;align-items:baseline;font-size:9.5cqw;line-height:1.05;font-weight:800;white-space:nowrap}
+.nums small{font-size:5cqw;font-weight:600}.nums #film{font-size:4.2cqw;margin-left:auto}.nums .none{font-size:7cqw}.nums .chip{font-size:4.8cqw;font-weight:700;font-style:normal;background:#f2a93b;color:#000;border-radius:4cqw;padding:.8cqw 2.4cqw}.nums .chip.low{background:#ff5a62}
+.dots{display:none;gap:1.2cqw;margin:.6cqw 0 1cqw}.dots .no{width:6cqw;height:6cqw;font-size:3.6cqw;margin:0}.dots .cur{background:#fff;color:#000}.dots .done{opacity:.5}
+#film{color:#ffe58a;font-size:4.6cqw;font-weight:600}
 .acts{margin-top:auto;display:flex;gap:2cqw;padding-top:1.6cqw}
-.acts button{flex:1 1 auto;min-height:13cqw;border:.7cqw solid #ffe58a;border-radius:3cqw;background:#000;font-size:5.6cqw;font-weight:700;padding:0 1.2cqw;white-space:nowrap}
+.acts button{flex:1 1 auto;min-height:13cqw;border:.5cqw solid #8a8a8a;border-radius:7cqw;background:#2b2b2b;font-size:5.6cqw;font-weight:600;padding:0 1.2cqw;white-space:nowrap}
 .acts .go{flex:1.6 1 auto}.acts button:focus{outline:0}.acts .on{background:#fff;color:#000;border-color:#fff}
+.acts.four{gap:1.4cqw}.acts.four button{font-size:4.5cqw;padding:0 .6cqw}
+/* A list to press: the exercises. */
+.col .acts{flex-direction:column;margin-top:2cqw;gap:1.6cqw;padding:0}.col .acts button{flex:none;min-height:12cqw;font-size:5.6cqw;border-radius:3cqw;padding:0 3cqw;display:flex;justify-content:space-between;align-items:center}
+.acts small{font-size:4.6cqw;font-weight:500;opacity:.8}.acts .fin{opacity:.5;border-color:transparent}.col .acts .mid{justify-content:center;border-radius:7cqw;min-height:10.5cqw}
+.tall .acts{flex-direction:column;margin:0;padding:0 2.5cqw 2.5cqw;gap:1.6cqw}.tall .acts button,.tall .acts.four button{flex:none;min-height:10.4cqw;font-size:5.4cqw}
+.tall .top,.tall .nums{display:block}.tall .top span{display:block;line-height:1.12}.tall .top span+span{margin:.4cqw 0}.tall .dots{display:flex}
+.tall .nums{white-space:normal}.tall .nums span{display:block}.tall .lb{font-size:13cqw}.tall .nums .none{font-size:8cqw;margin:1cqw 0}.tall .nums .chip{display:inline-block;margin-top:1cqw}.tall .nums #film{display:block;margin-top:1cqw}.tall p{font-size:4.6cqw;margin-top:1cqw}
 .glasses,.glasses body{background:#000;overflow:hidden}.glasses #lens{position:fixed;inset:0}.glasses .shell{display:none}
 /* On a phone: the lens, buttons for the wrist gestures, and what this is. */
 main{max-width:560px;margin:0 auto;padding:16px 16px 48px}
@@ -55,29 +70,45 @@ section h3{font-size:21px;margin:26px 0 6px}ul{padding-left:22px;margin:0}a{colo
 <script>{
 // The workout is in plan.json. A new id starts a new workout. Its sets are copied from MacroFactor screenshots, never worked out:
 // "w25x10" is a warm-up, "50x10-12@2" is 50 lb for 10 to 12 reps with 2 left, "14-16@1" has no weight because MacroFactor gives none.
-const VERSION=10; // add one here and in version.txt with every change, so open glasses load it by themselves
+const VERSION=11; // add one here and in version.txt with every change, so open glasses load it by themselves
 const $=i=>document.getElementById(i),lens=$('lens'),root=document.documentElement,KEY='lift-place-1';
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 // How a set reads: its name, its weight, its reps.
 const called=c=>c.s.warm?`Warm-up ${c.s.no} of ${c.ex.warm}`:`Set ${c.s.no} of ${c.ex.work}`;
-const load1=c=>c.s.lb?c.s.lb+' lb':'Pick your weight';
+const load1=c=>c.s.lb?c.s.lb+' lb'+(c.ex.per?'/side':''):'Pick your weight';
+const reps1=c=>c.s.reps.join('–')+' reps'+(c.ex.side?'/side':'');
+const low=n=>n<2?' low':''; // the same two colors he knows: 0 and 1 in red
 const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 const onGlasses=()=>location.hash==='#lens'||matchMedia('(min-width:300px) and (min-aspect-ratio:4/5) and (max-aspect-ratio:5/4)').matches;
 const glasses=()=>root.classList.contains('glasses');
 let offline=false,P=null,flat=[],trouble='',run=null,scr='wait',view=0,note='',quiet=0,last=0;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(run))}catch(e){}};
-const cur=()=>flat[Math.min(run?run.done:0,flat.length-1)];
+const save=()=>{try{if(run)run.done=total();localStorage.setItem(KEY,JSON.stringify(run))}catch(e){}};
+// run.by: sets done in each exercise. run.log: which exercise each done set was in, oldest first. run.ex: the exercise he is on.
+const E=()=>P.exercises,open=i=>run.by[i]<E()[i].list.length,total=()=>run?run.by.reduce((a,b)=>a+b,0):0;
+const cur=()=>{const i=run?run.ex:0,ex=E()[i],n=Math.min(run?run.by[i]:0,ex.list.length-1);return{ex,i,n,s:ex.list[n]}};
+// A place saved by version 10 or older only counts sets in the listed order.
+const older=r=>{const by=[],log=[];let d=Math.min(r.done|0,flat.length);E().forEach((e,i)=>{const n=Math.min(d,e.list.length);d-=n;by.push(n);for(let k=0;k<n;k++)log.push(i)});
+ const ex=by.findIndex((n,i)=>n<E()[i].list.length);return{plan:r.plan,at:r.at,by,log,ex:ex<0?E().length-1:ex,restEnd:r.restEnd||0}};
+const fresh=r=>Array.isArray(r.by)&&r.by.length===E().length&&Array.isArray(r.log)&&r.by.every((n,i)=>n>=0&&n<=E()[i].list.length)&&r.log.length===r.by.reduce((a,b)=>a+b,0)&&E()[r.ex]?r:older(r);
+// What comes next. When he goes back and forth between exercises, it goes on in that round. Otherwise it stays, and a finished
+// exercise is followed by one he already began, then by the next one in the list. He can always pick another.
+const next=()=>{const l=run.log,e=l[l.length-1],j=l.lastIndexOf(e,l.length-2);
+ if(j>=0&&l.length>1){const round=l.slice(j+1,-1);if(round.length&&new Set(round).size===round.length){const n=round.find(open);if(n!==undefined)return n}}
+ if(open(e))return e;const seen=[...l].reverse().find(open);if(seen!==undefined)return seen;
+ for(let k=1;k<=E().length;k++){const i=(e+k)%E().length;if(open(i))return i}return -1};
+
 const old=()=>Date.now()-new Date(P.from+'T00:00')>3*864e5?'Old numbers. ':'';
 const left=()=>run&&run.restEnd?Math.max(0,Math.ceil((run.restEnd-Date.now())/1000)):0;
 
 // Buttons are made once and never replaced, so the glasses keep the selection.
-lens.innerHTML='<div class="app"><div id="vid" hidden><div id="hold"></div><img id="still" alt="" hidden><video id="clip" muted loop playsinline hidden></video></div><div id="main"></div><div class="acts">'+'<button></button>'.repeat(4)+'</div></div>';
-const vid=$('vid'),hold=$('hold'),clip=$('clip'),still=$('still'),btns=[...lens.querySelectorAll('.acts button')],acts=new Map();let mark=btns[3];
+lens.innerHTML='<div class="app"><div id="vid" hidden><div id="hold"></div><img id="still" alt="" hidden><video id="clip" muted loop playsinline hidden></video></div><div id="main"></div><div class="acts">'+'<button></button>'.repeat(8)+'</div></div>';
+const vid=$('vid'),hold=$('hold'),clip=$('clip'),still=$('still'),btns=[...lens.querySelectorAll('.acts button')],acts=new Map();let mark=btns[7];
 const pick=b=>{mark=b;for(const x of btns)x.classList.toggle('on',x===b)};
 const held=()=>btns.includes(document.activeElement);
 const refocus=()=>{if(glasses()&&!held())mark.focus({preventScroll:true})};
 // list: [label, action], shown left to right. main: which one starts selected.
-const buttons=(list,main=list.length-1)=>{btns[0].parentNode.classList.toggle('four',list.length>3);btns.forEach((b,i)=>{const x=list[i-(4-list.length)];b.hidden=!x;b.textContent=x?x[0]:'';b.classList.toggle('go',i-(4-list.length)===main);acts.set(b,x&&x[1])});return btns[4-list.length+main]};
+const buttons=(list,main=list.length-1)=>{const o=btns.length-list.length;btns[0].parentNode.classList.toggle('four',list.length>3);
+ btns.forEach((b,i)=>{const x=list[i-o];b.hidden=!x;b.innerHTML=x?`<span>${esc(x[0])}</span>${x[2]?`<small>${esc(x[2])}</small>`:''}`:'';b.className=x&&x[3]||'';b.classList.toggle('go',i-o===main);b.tabIndex=x&&!x[1]?-1:0;acts.set(b,x&&x[1])});return btns[o+main]};
 
 // The page never makes a sound: he plays music through the glasses, and one sound from here can pause it (Dec 31).
 // So the player is silent from its first moment and nothing speaks. Never add unMute, setVolume or speech.
@@ -100,7 +131,7 @@ const make=()=>{
   events:{onReady:()=>{ytReady=true;yt.lifted=id;yt.getIframe().tabIndex=-1;tries=0;cue();refocus()},
    onStateChange:e=>{if(e.data!==state)stalled=e.data===3?performance.now():0;state=e.data;if(state===0&&want){yt.seekTo(0);yt.playVideo()}if(state===1){if(!want)yt.pauseVideo();else if(note){note='';draw(true)}}status();refocus()},
    onError:e=>{if(!want){yt.lifted='';return}failed.add(yt.lifted);state=-1;note='YouTube error '+e.data;
-    if(scr==='set'){const o=cur().ex.views.findIndex(x=>!failed.has(x.yt));if(o>=0)view=o;else note='No video for this one'}draw(true)}}});
+    if(scr==='set'){const o=cur().ex.views.findIndex(x=>!failed.has(x.yt));if(o>=0)chosen[run.ex]=view=o;else note='No video for this one'}draw(true)}}});
 };
 // A film that has not started is asked again every second, always without sound.
 const nudge=()=>{if(!want||!ytReady||playing()||state===3||++tries>12)return;cue()};
@@ -109,7 +140,7 @@ let stalled=0; // when the player began to wait for data
 const waiting=()=>state===3&&!!stalled&&performance.now()-stalled>12000;
 const stuck=()=>!!want&&ytReady&&!playing()&&state!==3&&tries>7;
 const secs=()=>Math.round((performance.now()-since)/1000);
-const status=()=>{const p=$('film');if(!p)return;p.textContent=!want||playing()?'':stuck()?'Not started':`Loading ${secs()} s`;
+const status=()=>{const p=$('film');if(!p)return;p.textContent=left()?'Rest '+mmss(left()):!want||playing()?'':stuck()?'Not started':`Loading ${secs()} s`;
  if(scr==='set'&&stuck()!==wasStuck){wasStuck=stuck();draw(true)}};
 // Until the player is ready, or if it will not start, three pictures that YouTube makes from the same video take turns.
 const frames=()=>{const on=!!want&&!check&&!playing()&&(!ytReady||stuck()||waiting());still.hidden=!on;if(want&&!check)hold.hidden=on;
@@ -172,8 +203,8 @@ function draw(keep){
  let h='',m,f='';const c=run||P?cur():null,ex=c&&c.ex;
  if(scr==='wait'){h=`<h2>${trouble||'Getting the workout'}</h2>`;m=buttons([[trouble?'Try again':'Wait',()=>{trouble='';draw();load()}]])}
  else if(scr==='home'){
-  const mid=run&&run.done;
-  h=`<div class="top" style="align-items:baseline"><h2 style="font-size:12cqw;color:#fff">${esc(P.name)}</h2><span>v${VERSION}</span></div><ul class="list">${P.exercises.map(e=>`<li><span>${esc(e.name)}</span><b>${e.work} × ${e.list[e.warm].reps.join('–')}</b></li>`).join('')}</ul><p style="margin-top:2.4cqw">${old()}Weights from MacroFactor, ${new Date(P.from+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})}.</p>${offline?'<p style="margin-top:1.4cqw;color:#ffe58a">No internet on your glasses right now, so videos can\'t load.</p>':''}`;
+  const mid=run&&total();
+  h=`<div class="top" style="align-items:baseline"><h2 style="font-size:12cqw;color:#fff">${esc(P.name)}</h2><span>v${VERSION}</span></div><ul class="list">${P.exercises.map(e=>`<li><span>${esc(e.name)}</span><b>${e.work} × ${e.list[e.warm].reps.join('–')}</b></li>`).join('')}</ul><p style="margin-top:2.4cqw">${old()}Weights from MacroFactor, ${new Date(P.from+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})}.</p>${offline?'<p style="margin-top:1.4cqw;color:#ffb0b4">No internet on your glasses right now, so videos can\'t load.</p>':''}`;
   const l=[[videoOff?'Video: off':'Video: on',()=>{check=null;note='';noYT=true;dropYT();go('test')}]];if(mid)l.push(['Start over',()=>{run=null;begin()}]);l.push([mid?'Carry on':'Start',begin]);m=buttons(l);
  }else if(scr==='test'){
   f=null;const c=check;
@@ -186,49 +217,59 @@ function draw(keep){
    m=buttons([['Run again',runCheck],['Done',endCheck]])}
  }else if(scr==='set'){
   const v=ex.views[view]||ex.views[0];f=videoOff||failed.has(v.yt)?'':v.yt;
-  const S=c.s;
-  h=`<div class="top"><span>${esc(ex.name)}</span><span>${called(c)}</span></div><div class="nums"><span class="lb${S.lb?'':' none'}">${load1(c)}${S.lb&&ex.per?` <small>${esc(ex.per)}</small>`:''}</span><span class="reps">${S.reps.join('–')} <small>reps</small>${ex.side?` <small class="side">${esc(ex.side)}</small>`:''}</span><small id="film"></small></div><p>${esc(f?'':note?note+'. ':'')}${S.left===null?'':S.left?`Stop with ${S.left} left in you.`:"Go until you can't do another."}</p>`;
-  wasStuck=f===want&&stuck();const l=[];if(wasStuck)l.push(['Play video',byPinch]);else if(f&&ex.views.filter(x=>!failed.has(x.yt)).length>1)l.push(['Other angle',()=>{view=(view+1)%ex.views.length;draw(true)}]);
-  l.push([videoOff?'Video on':'Video off',()=>{setOff(!videoOff);note='';draw()}],['Back',back],['Set done',setDone]);m=buttons(l);
+  const S=c.s,sets=ex.list,tag=(x,k)=>`<i class="no ${k<c.n?'done':k===c.n?'cur':''}">${x.warm?'W':x.no}</i>`;
+  if(f)h=`<div class="top"><span>${esc(ex.name)}</span><span>${called(c)}</span></div><div class="dots">${sets.map(tag).join('')}</div><div class="nums"><span class="lb${S.lb?'':' none'}">${S.lb?`${S.lb} <small>lb${ex.per?'/side':''}</small>`:'Pick your weight'}</span><span class="reps">${S.reps.join('–')} <small>reps${ex.side?'/side':''}</small></span>${S.left===null?'':`<i class="chip${low(S.left)}">${S.left} RIR</i>`}<small id="film"></small></div>${note?`<p>${esc(note)}</p>`:''}`;
+  else h=`<div class="bars">${E().map((e,i)=>`<i class="${i===c.i?'now':''}"><b style="width:${run.by[i]/e.list.length*100}%"></b></i>`).join('')}</div><h2>${esc(ex.name)}</h2><p class="sub">${called(c)}${note&&!videoOff?'. '+esc(note):''} <span id="film"></span></p>
+   <div class="hd"><span>Set</span><span>Lb${ex.per?'/side':''}</span><span>Reps${ex.side?'/side':''}</span><span>RIR</span><span></span></div>${sets.map((x,k)=>`<div class="row ${k<c.n?'done':k===c.n?'cur':''}"><i class="no">${x.warm?'W':x.no}</i><span class="cell${x.lb?'':' none'}">${x.lb||(k===c.n?'Pick':'–')}</span><span class="cell">${x.reps.join('–')}</span>${x.left===null?'<span></span>':`<i class="rir${low(x.left)}">${x.left}</i>`}<span class="box">${k<c.n?'✓':''}</span></div>`).join('')}`;
+  wasStuck=f===want&&stuck();const l=[];
+  if(wasStuck)l.push(['Play video',byPinch]);else if(f&&ex.views.filter(x=>!failed.has(x.yt)).length>1)l.push(['Angle',()=>{view=(view+1)%ex.views.length;chosen[c.i]=view;draw(true)}]);
+  l.push([videoOff?'Video on':'Video off',()=>{setOff(!videoOff);note='';draw()}],['Exercises',()=>show('pick')],['Set done',setDone]);m=buttons(l);
+ }else if(scr==='pick'){ // every exercise, in any order
+  const like=[...run.log].reverse().find(i=>i!==run.ex&&open(i)),rest=E().map((_,i)=>i).filter(open),after=rest.find(i=>i>run.ex),best=like??after??rest.find(i=>i!==run.ex)??run.ex;
+  h=`<div class="top" style="font-size:6.4cqw"><span>Exercises</span><span id="film" style="font-size:4.6cqw"></span></div>`;
+  const l=E().map((e,i)=>open(i)?[e.name,()=>jump(i),run.by[i]?`${run.by[i]} of ${e.list.length} done`:`${e.list.length} sets`]:[e.name,null,'✓ done','fin']);
+  if(run.log.length)l.push(['Undo last set',undo,'','mid']);l.push(['End workout',()=>{early=true;show('end')},'','mid']);m=buttons(l,best);
  }else if(scr==='rest'){
-  const same=c.n>0;
+  const same=run.log[run.log.length-1]===c.i;
   const k=called(c).replace(/ of \d+$/,'');
-  h=`<div class="top"><span>Rest</span><span>${run.done} of ${flat.length} done</span></div><div class="big" id="clock">${mmss(left())}</div><h2>${same?k:'Next: '+esc(ex.name)}</h2><p>${same?'':k+'. '}<b style="color:#ffd84d">${load1(c)}</b>${c.s.lb&&ex.per?' '+esc(ex.per):''}, ${c.s.reps.join('–')} reps${ex.side?', '+esc(ex.side):''}</p>`;
-  m=buttons([['+30 s',()=>{run.restEnd+=3e4;save();draw(true)}],['Back',undo],['Go now',ready]]);
+  h=`<div class="top"><span>Rest</span><span>${total()} of ${flat.length} done</span></div><div class="big" id="clock">${mmss(left())}</div><h2>${same?k:'Next: '+esc(ex.name)}</h2><p>${same?'':k+'. '}<b>${load1(c)}</b>, ${reps1(c)}${c.s.left===null?'':`, ${c.s.left} RIR`}</p>`;
+  m=buttons([['+30 s',()=>{run.restEnd+=3e4;save();draw(true)}],['Undo',undo],['Exercises',()=>show('pick')],['Go now',ready]]);
  }else if(scr==='end'){
-  h=`<h2 style="font-size:15cqw;margin-top:14cqw">All ${flat.filter(x=>!x.s.warm).length} sets done</h2><p>${esc(P.name)} is finished.</p>`;
-  m=buttons([['Back',undo],['Finish',()=>{run=null;save();home()}]]);
+  const did=E().reduce((a,e,i)=>a+Math.max(0,run.by[i]-e.warm),0),all=flat.filter(x=>!x.s.warm).length;
+  h=`<h2 style="font-size:15cqw;margin-top:14cqw">${did===all?'All '+all:did+' of '+all} sets done</h2><p>${esc(P.name)}${did===all?' is finished.':'. End it here?'}</p>`;
+  m=buttons([['Back',()=>{if(early&&total()<flat.length)jump(run.ex);else undo()}],[did===all?'Finish':'End workout',()=>{run=null;save();home()}]],did===all?1:0);
  }
- lens.firstChild.classList.toggle('bare',scr==='set'&&!f);
+ lens.firstChild.classList.toggle('col',scr==='pick');
  if(f!==null)film(f,scr==='set'&&(ex.views[view]||ex.views[0]).tall);if(scr==='test'&&(!check||!check.now))vid.hidden=true;
- const M=$('main'),app=M.parentNode;M.innerHTML=h;if(scr==='set')status();
+ const M=$('main'),app=M.parentNode;M.innerHTML=h;if(scr==='set'||scr==='pick')status();
  for(let k=1;;k-=.05){M.style.zoom=k;if(k<.6||app.scrollHeight<=app.clientHeight+1)break}
- if(!keep||mark.hidden){pick(m);m.focus({preventScroll:true});for(const t of[60,250,600])setTimeout(refocus,t)}
+ if(!keep||mark.hidden||!acts.get(mark)){pick(m);m.focus({preventScroll:true});for(const t of[60,250,600])setTimeout(refocus,t)}
 }
 const show=s=>{scr=s;draw()};
 const go=s=>{try{history.pushState({in:1},'')}catch(e){}show(s)};
-const home=()=>{let i=false;try{i=!!(history.state&&history.state.in)}catch(e){}show('home');if(i)history.back()};
-const ready=()=>{run.restEnd=0;save();note='';if(cur().n===0)view=0;show('set')};
+const home=()=>{setTimeout(()=>renew(),300);let i=false;try{i=!!(history.state&&history.state.in)}catch(e){}show('home');if(i)history.back()};
+let early=false,chosen=[]; // chosen: the angle he picked for each exercise
+const ready=()=>{run.restEnd=0;jump(run.ex)};
+// Go to an exercise. A rest that is running goes on counting there in one small line.
+const jump=i=>{run.ex=i;early=false;save();note='';view=chosen[i]||0;show('set')};
 function begin(){
- if(!run)run={plan:P.id,at:Date.now(),done:0,restEnd:0};save();
+ if(!run){run={plan:P.id,at:Date.now(),by:E().map(()=>0),log:[],ex:0,restEnd:0};chosen=[]}save();
  try{history.pushState({in:1},'')}catch(e){}
- if(run.done>=flat.length)show('end');else if(left())show('rest');else ready();
+ if(total()>=flat.length)show('end');else if(left())show('rest');else ready();
 }
-const undo=()=>{run.done=Math.max(0,run.done-1);ready()};
-const back=()=>{if(run.done)undo();else home()};
-const setDone=()=>{const e=cur().ex,w=cur().s.warm; // 45 s after a warm-up
- run.done++;
- if(run.done>=flat.length){run.restEnd=0;save();show('end')}else{run.restEnd=Date.now()+(w?45:e.rest)*1000;save();show('rest')}};
-addEventListener('popstate',e=>{if(!P)return;if(e.state&&e.state.in){if(scr==='home')begin()}else if(scr!=='home'){check=null;noYT=false;if(videoOff)dropYT();show('home')}});
+const undo=()=>{const e=run.log.pop();if(e!==undefined){run.by[e]--;run.ex=e}ready()};
+const setDone=()=>{const c=cur();run.by[c.i]++;run.log.push(c.i);const n=next(); // 45 s after a warm-up
+ if(n<0){run.restEnd=0;save();show('end')}else{run.ex=n;run.restEnd=Date.now()+(c.s.warm?45:c.ex.rest)*1000;save();show('rest')}};
+addEventListener('popstate',e=>{if(!P)return;if(e.state&&e.state.in){if(scr==='home')begin()}else if(scr!=='home'){check=null;noYT=false;if(videoOff)dropYT();show('home');setTimeout(()=>renew(),300)}});
 try{history.replaceState({},'')}catch(e){}
 
-const press=b=>{const t=performance.now();if(b.hidden||t<quiet||t-last<180)return;last=t;acts.get(b)()};
-const move=d=>{const b=btns.filter(x=>!x.hidden),t=b[Math.max(0,Math.min(b.length-1,b.indexOf(mark)+d))];pick(t);t.focus({preventScroll:true})};
-lens.addEventListener('focusin',e=>{if(btns.includes(e.target))pick(e.target)});
+const press=b=>{const t=performance.now();if(!acts.get(b)||t<quiet||t-last<180)return;last=t;acts.get(b)()};
+const move=d=>{const b=btns.filter(x=>acts.get(x)),t=b[Math.max(0,Math.min(b.length-1,b.indexOf(mark)+d))];pick(t);t.focus({preventScroll:true})};
+lens.addEventListener('focusin',e=>{if(btns.includes(e.target)&&acts.get(e.target))pick(e.target)});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(btns.includes(b))press(b);else if(glasses())press(mark)});
 addEventListener('keydown',e=>{
  if(e.key==='Enter'){if(e.repeat){e.preventDefault();return}if(glasses()&&!held()){e.preventDefault();press(mark);refocus()}return}
- const col=vid.parentNode.classList.contains('tall');
+ const col=/\b(tall|col)\b/.test(vid.parentNode.className);
  if(!col&&/^Arrow(Up|Down)$/.test(e.key)){if(glasses())e.preventDefault();refocus();return}
  const d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-1,ArrowDown:1}[e.key];if(!d)return;
  if(!held()){e.preventDefault();move(d);return}
@@ -238,7 +279,7 @@ for(const t of['focus','pageshow','blur'])addEventListener(t,()=>setTimeout(refo
 
 setInterval(()=>{
  if(scr==='rest'){const l=left(),c=$('clock');if(!l){quiet=performance.now()+700;ready()}else c.textContent=mmss(l)}
- if(scr==='set')status();
+ if(scr==='set'||scr==='pick')status();
  {const k=$('tick');if(k&&check)k.textContent=check.now==='YouTube'?secs()+' s':check.d?kb(check.d.n)+' KB in':''}
 },500);
 setInterval(nudge,1000);setInterval(frames,400);
@@ -248,7 +289,7 @@ async function load(){
   P=p;for(const e of p.exercises){let w=0,k=0;e.list=e.sets.map(t=>{const m=/^(w)?(?:(\d+(?:\.\d+)?)x)?(\d+(?:-\d+)?)(?:@(\d+))?$/.exec(t);if(!m)throw 0;
    return{warm:!!m[1],lb:m[2]||'',reps:m[3].split('-'),left:m[4]===undefined?null:+m[4],no:m[1]?++w:++k}});e.warm=w;e.work=k}
   flat=p.exercises.flatMap(ex=>ex.list.map((s,n)=>({ex,n,s})));
-  let r=null;try{r=JSON.parse(localStorage.getItem(KEY))}catch(e){}run=r&&r.plan===p.id&&Date.now()-r.at<6*36e5?r:null;
+  let r=null;try{r=JSON.parse(localStorage.getItem(KEY))}catch(e){}run=r&&r.plan===p.id&&Date.now()-r.at<6*36e5?fresh(r):null;
   $('credits').innerHTML=p.exercises.map(e=>`<li>${esc(e.full)}: ${e.views.map((v,i)=>`<a href="https://www.youtube.com/watch?v=${encodeURIComponent(v.yt)}">${esc(v.by==='YouTube'?'second angle':v.by)}</a>`).join(', ')}</li>`).join('');
   show('home');first0=cur().ex.views[0].yt;setTimeout(()=>{if(scr!=='test'){askApi();make()}},6000);
  }catch(e){trouble='The workout did not load. Check the connection.';draw()}
