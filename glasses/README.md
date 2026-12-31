@@ -6,17 +6,29 @@ Page: https://andrewbert.github.io/Andrew-s-Website/glasses/
 
 The address never changes. The recipe on it is `recipe.json`. To load another recipe, change that file and nothing else.
 
+Picking the project up again? Read `NOTES.md` first: what it is, why it works this way, how to go back to the working version, and what comes next.
+
 ## Load a recipe
 
 You need write access to the GitHub repository `AndrewBert/Andrew-s-Website`.
 
 1. Get the newest copy of the `main` branch.
-2. Replace the contents of `glasses/recipe.json` with the new recipe, in the format below.
+2. Replace the contents of `glasses/recipe.json` with the new recipe, in the format below. To cook a saved one again, copy it: `cp glasses/recipes/greek-salmon.json glasses/recipe.json`. Then put today's date in its `id`.
 3. Run `node glasses/check.mjs`. Fix every line that starts with STOP. Read every line that starts with Look.
 4. Commit only `glasses/recipe.json` and push to `main`. GitHub then puts it online by itself.
 5. Check it: read `https://api.github.com/repos/AndrewBert/Andrew-s-Website/contents/glasses/recipe.json?ref=main&t=1`, with a new number at the end each time. It has the change within a second of the push. The site's own copy, `https://andrewbert.github.io/Andrew-s-Website/glasses/recipe.json?t=1`, follows about a minute later.
 
 With no copy of the repository, steps 1, 2 and 4 can be one call to GitHub's "create or update file contents" API for the path `glasses/recipe.json` on `main`. It needs the file's current `sha`.
+
+## Save it after cooking
+
+The next recipe replaces `recipe.json`. So keep a copy of this one, with every change made during the cook:
+
+1. `cp glasses/recipe.json glasses/recipes/<dish>.json`, with no date in the file name. If the dish is there already, replace it.
+2. Add a line to "Cooks so far" in `NOTES.md`: the date, the real time, and what to do differently.
+3. Commit and push to `main`.
+
+`node glasses/check.mjs` prints a Look line when the recipe on the page has no saved copy. If one was missed, `git log -- glasses/recipe.json` still has every version.
 
 ## Change it during cooking (the quick path)
 
@@ -34,7 +46,7 @@ Do not change `index.html` during cooking unless the page is broken.
 
 - The open page asks GitHub's API for `recipe.json` about once a minute, and after a pinch. GitHub allows 60 of these reads an hour for each internet address, so the page spreads them out.
 - It also reads the site's own copy every 15 seconds. That copy waits for the site to build, which takes 45 to 80 seconds. It is the backup when the API says no.
-- When you change `index.html`, add one to `VERSION` in it and to `version.txt`. An open page then loads the new version by itself on the first screen, when no timer runs. The step is kept.
+- When you change `index.html`, first run `npm install jsdom && node test.mjs` in this folder. Then add one to `VERSION` in it and to `version.txt`. An open page then loads the new version by itself on the first screen, when no timer runs. The step is kept.
 
 ## What the wearer does
 
@@ -47,7 +59,7 @@ Open the shortcut on the glasses. The page reads the recipe each time it opens, 
 
 ## Format
 
-`recipe.json` holds the Greek salmon as a full example. In short:
+`recipes/greek-salmon.json` is a full example. In short:
 
 ```json
 {

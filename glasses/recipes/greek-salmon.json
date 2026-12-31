@@ -1,0 +1,30 @@
+{
+  "id": "greek-salmon-2026-12-28",
+  "name": "Greek salmon and rice",
+  "source": { "name": "FODMAP Everyday", "url": "https://www.fodmapeveryday.com/recipes/low-fodmap-one-pot-greek-salmon-with-feta-peppers/" },
+  "changes": "No feta, double olives, and rice that was already cooked. The olive oil grams are converted.",
+  "ingredients": [
+    { "item": "Salmon", "amount": "417 g" },
+    { "item": "Cooked rice", "amount": "450 g" },
+    { "item": "Water", "amount": "90 g" },
+    { "item": "Olive oil", "amount": "1 tbsp (14 g)" },
+    { "item": "Red pepper", "amount": "1" },
+    { "item": "Green pepper", "amount": "½" },
+    { "item": "Olives, pitted", "amount": "80 g" },
+    { "item": "Fresh dill", "amount": "8 g" },
+    { "item": "Lemon", "amount": "1" },
+    { "item": "Salt, black pepper", "amount": "to taste" }
+  ],
+  "steps": [
+    { "title": "Slice the peppers", "amounts": "1 red pepper, ½ green pepper", "do": "Take out the core and seeds. Cut finger-wide strips, skin side down." },
+    { "title": "Halve the olives", "amounts": "80 g pitted kalamata olives", "do": "Drain them first. Cut each olive in half." },
+    { "title": "Chop the dill", "amounts": "8 g fresh dill", "do": "Pull off the thick stems. Chop the rest." },
+    { "title": "Cut the salmon", "amounts": "417 g salmon (0.92 lb)", "do": "Cut it crosswise into 4 equal pieces. Then wash the board, the knife and your hands." },
+    { "title": "Heat the rice", "amounts": "1 tbsp (14 g) olive oil, 450 g cooked rice, 90 g water", "do": "Oil in the pan first. Add the rice and water. Lid on, medium heat, until it steams." },
+    { "title": "Salmon on the rice", "amounts": "4 salmon pieces (417 g)", "do": "Turn the heat to low. Lay the fish on top, a little apart. Lid on.", "minutes": 8 },
+    { "title": "Add the toppings", "amounts": "All the peppers, 80 g olives, 8 g dill", "do": "Scatter them around the fish. Add salt and black pepper to taste." },
+    { "title": "Cover and finish", "amounts": "Low heat, lid on", "do": "Done when the fish flakes with a fork, or reads 145°F in the thickest piece.", "minutes": 5 },
+    { "title": "Lemon, then eat", "amounts": "1 lemon", "do": "Take the pan off the heat. Squeeze the lemon over the fish and peppers. Serve right away." }
+  ],
+  "end": "Two meals. Eat one now. Keep the other in the fridge for a day or two."
+}

@@ -1,6 +1,6 @@
 // Checks recipe.json before it goes live. Run: node glasses/check.mjs
 // Or check another file: node glasses/check.mjs path/to/file.json
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 const file = process.argv[2] || new URL('./recipe.json', import.meta.url);
 const bad = [], warn = [];
 let r;
@@ -35,6 +35,14 @@ for (const [n, s] of (r.steps || []).entries()) {
   if (s.do.length > 120) warn.push(`${at}: do is over 120 characters`);
 }
 if (/°\s*C\b|celsius/i.test(JSON.stringify(r))) bad.push('use Fahrenheit only');
+// The next recipe replaces recipe.json, so the one in it needs a copy in recipes/.
+if (!process.argv[2]) {
+  const same = x => JSON.stringify({ ...x, id: '' }), dir = new URL('./recipes/', import.meta.url);
+  let kept = false;
+  try { kept = readdirSync(dir).filter(f => f.endsWith('.json')).some(f => same(JSON.parse(readFileSync(new URL(f, dir), 'utf8'))) === same(r)); }
+  catch (e) { warn.push('a file in recipes/ could not be read. ' + e.message); }
+  if (!kept) warn.push('recipes/ has no copy of this recipe as it is now. Save one after cooking: cp glasses/recipe.json glasses/recipes/<dish>.json');
+}
 for (const b of bad) console.log('STOP: ' + b);
 for (const w of warn) console.log('Look: ' + w);
 if (bad.length) process.exit(1);
