@@ -17,7 +17,9 @@ button{font:inherit;color:inherit;cursor:pointer}[hidden]{display:none!important
 /* A tall one fills the height, and the words and buttons stand beside it. */
 .tall{display:grid;grid-template:1fr auto/56.25cqw 1fr;padding:0}
 .tall #vid{grid-row:1/3;width:auto;height:100cqh;margin:0}.tall #main{padding:2.5cqw 2.5cqw 0}
-.tall .acts{flex-direction:column;margin:0;padding:0 2.5cqw 2.5cqw}.tall .acts button{flex:none;min-height:12cqw}
+.tall .acts{flex-direction:column;margin:0;padding:0 2.5cqw 2.5cqw}.acts.four{gap:1.4cqw}.acts.four button{font-size:4.3cqw;padding:0 .6cqw}.tall .acts.four button{font-size:5.6cqw}.tall .acts{gap:1.6cqw}.tall .acts button{flex:none;min-height:10.4cqw}
+/* No video: the set gets the whole display. */
+.bare .top{font-size:6.6cqw}.bare .nums{display:block;margin-top:5cqw}.bare .nums span{display:block}.bare .lb{font-size:26cqw}.bare .nums .none{font-size:13cqw;margin:4cqw 0}.bare .nums .reps{font-size:15cqw;margin-top:2cqw}.bare .nums small{font-size:7cqw}.bare p{font-size:7cqw;margin-top:3cqw}
 .tall .top,.tall .nums{display:block}.tall .top span{display:block;line-height:1.15;margin-bottom:1cqw}.tall .top span+span{color:#fff;font-weight:400}
 .tall .nums{white-space:normal;font-size:8cqw}.tall .nums span{display:block}.tall .lb{font-size:14cqw}.tall .nums .none{font-size:8cqw;margin:1cqw 0}.tall .nums small{color:#fff;font-size:5cqw;line-height:1.15}.tall .lb small,.tall .side{display:block}.tall .nums #film{display:block;color:#ffe58a}.tall p{font-size:5cqw;margin-top:1.4cqw}
 #hold{height:100%}#vid iframe,#vid video,#vid img{object-fit:contain;display:block;width:100%;height:100%;border:0}#vid #still{object-fit:cover}
@@ -53,7 +55,7 @@ section h3{font-size:21px;margin:26px 0 6px}ul{padding-left:22px;margin:0}a{colo
 <script>{
 // The workout is in plan.json. A new id starts a new workout. Its sets are copied from MacroFactor screenshots, never worked out:
 // "w25x10" is a warm-up, "50x10-12@2" is 50 lb for 10 to 12 reps with 2 left, "14-16@1" has no weight because MacroFactor gives none.
-const VERSION=9; // add one here and in version.txt with every change, so open glasses load it by themselves
+const VERSION=10; // add one here and in version.txt with every change, so open glasses load it by themselves
 const $=i=>document.getElementById(i),lens=$('lens'),root=document.documentElement,KEY='lift-place-1';
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 // How a set reads: its name, its weight, its reps.
@@ -75,7 +77,7 @@ const pick=b=>{mark=b;for(const x of btns)x.classList.toggle('on',x===b)};
 const held=()=>btns.includes(document.activeElement);
 const refocus=()=>{if(glasses()&&!held())mark.focus({preventScroll:true})};
 // list: [label, action], shown left to right. main: which one starts selected.
-const buttons=(list,main=list.length-1)=>{btns.forEach((b,i)=>{const x=list[i-(4-list.length)];b.hidden=!x;b.textContent=x?x[0]:'';b.classList.toggle('go',i-(4-list.length)===main);acts.set(b,x&&x[1])});return btns[4-list.length+main]};
+const buttons=(list,main=list.length-1)=>{btns[0].parentNode.classList.toggle('four',list.length>3);btns.forEach((b,i)=>{const x=list[i-(4-list.length)];b.hidden=!x;b.textContent=x?x[0]:'';b.classList.toggle('go',i-(4-list.length)===main);acts.set(b,x&&x[1])});return btns[4-list.length+main]};
 
 // The page never makes a sound: he plays music through the glasses, and one sound from here can pause it (Dec 31).
 // So the player is silent from its first moment and nothing speaks. Never add unMute, setVolume or speech.
@@ -87,7 +89,7 @@ const cue=()=>{if(!ytReady||!want)return;try{if(yt.lifted!==want){yt.lifted=want
 const askApi=()=>{if(apiAsked||noYT||videoOff&&!check)return;apiAsked=true;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{apiAsked=false;s.remove();note='No connection to YouTube';draw(true)};document.head.append(s)};
 self.onYouTubeIframeAPIReady=()=>make();
 let noYT=false; // true while the video check measures downloads
-let videoOff=false;try{videoOff=localStorage.getItem('lift-video')==='off'}catch(e){} // his choice: pictures only, so no player is ever loaded
+let videoOff=false;try{videoOff=localStorage.getItem('lift-video')==='off'}catch(e){} // his choice: no video and no pictures, and no player is ever loaded
 const setOff=x=>{videoOff=x;try{localStorage.setItem('lift-video',x?'off':'on')}catch(e){}if(x)dropYT();else if(P){askApi();make()}};
 const dropYT=()=>{try{if(yt)yt.destroy()}catch(e){}yt=null;ytReady=false;state=-1;hold.replaceChildren()};
 const make=()=>{
@@ -107,10 +109,10 @@ let stalled=0; // when the player began to wait for data
 const waiting=()=>state===3&&!!stalled&&performance.now()-stalled>12000;
 const stuck=()=>!!want&&ytReady&&!playing()&&state!==3&&tries>7;
 const secs=()=>Math.round((performance.now()-since)/1000);
-const status=()=>{const p=$('film');if(!p)return;p.textContent=videoOff||!want||playing()?'':stuck()?'Not started':`Loading ${secs()} s`;
+const status=()=>{const p=$('film');if(!p)return;p.textContent=!want||playing()?'':stuck()?'Not started':`Loading ${secs()} s`;
  if(scr==='set'&&stuck()!==wasStuck){wasStuck=stuck();draw(true)}};
 // Until the player is ready, or if it will not start, three pictures that YouTube makes from the same video take turns.
-const frames=()=>{const on=!!want&&!check&&!playing()&&(videoOff||!ytReady||stuck()||waiting());still.hidden=!on;if(want&&!check)hold.hidden=on;
+const frames=()=>{const on=!!want&&!check&&!playing()&&(!ytReady||stuck()||waiting());still.hidden=!on;if(want&&!check)hold.hidden=on;
  if(on)still.src=`https://i.ytimg.com/vi/${want}/hq${Math.floor(performance.now()/1200)%3+1}.jpg`};
 let wasStuck=false;
 const film=(id,tall)=>{ // id: a YouTube id, or nothing. tall: an upright video
@@ -175,7 +177,7 @@ function draw(keep){
   const l=[[videoOff?'Video: off':'Video: on',()=>{check=null;note='';noYT=true;dropYT();go('test')}]];if(mid)l.push(['Start over',()=>{run=null;begin()}]);l.push([mid?'Carry on':'Start',begin]);m=buttons(l);
  }else if(scr==='test'){
   f=null;const c=check;
-  if(!c){h=`<h2 style="font-size:12cqw">Video is ${videoOff?'off':'on'}</h2><p>${videoOff?'You see three pictures of each lift, taking turns.':'The videos make no sound. If your music still stops, turn video off. You then see pictures of each lift.'}</p><p style="margin-top:3cqw">Video check takes up to 3 minutes, best with no call on.</p>`;m=buttons([['Check',runCheck],['Back',endCheck],[videoOff?'Turn on':'Turn off',()=>{noYT=false;setOff(!videoOff);endCheck()}]])}
+  if(!c){h=`<h2 style="font-size:12cqw">Video is ${videoOff?'off':'on'}</h2><p>${videoOff?'You see only your set, weight and reps.':'The videos make no sound. With video off you see only your set, weight and reps.'}</p><p style="margin-top:3cqw">Video check takes up to 3 minutes, best with no call on.</p>`;m=buttons([['Check',runCheck],['Back',endCheck],[videoOff?'Turn on':'Turn off',()=>{noYT=false;setOff(!videoOff);endCheck()}]])}
   else if(c.now){h=`<div class="top"><span>${esc(c.now)}</span><span id="tick"></span></div>`;m=buttons([['Stop',endCheck]])}
   else{const v=/Chrome\/(\d+)/.exec(navigator.userAgent);
    const L=[...c.lines,['Speed '+c.speed+' kbit/s',(v?'Chrome '+v[1]:'')+(document.hidden?', hidden':'')]].map(l=>`<li><span>${l[0]}</span><b>${esc(l[1])}</b></li>`).join('');
@@ -183,11 +185,11 @@ function draw(keep){
     :`<div class="top"><span>Read me these two numbers</span><span>v${VERSION}</span></div><div class="two"><div>Result<b>${c.result}</b></div><div>Speed<b>${c.speed}</b></div></div><p style="font-weight:700">${RESULT[c.result]}</p><ul class="list tight">${L}</ul>`;
    m=buttons([['Run again',runCheck],['Done',endCheck]])}
  }else if(scr==='set'){
-  const v=ex.views[view]||ex.views[0];f=failed.has(v.yt)?'':v.yt;
+  const v=ex.views[view]||ex.views[0];f=videoOff||failed.has(v.yt)?'':v.yt;
   const S=c.s;
   h=`<div class="top"><span>${esc(ex.name)}</span><span>${called(c)}</span></div><div class="nums"><span class="lb${S.lb?'':' none'}">${load1(c)}${S.lb&&ex.per?` <small>${esc(ex.per)}</small>`:''}</span><span class="reps">${S.reps.join('–')} <small>reps</small>${ex.side?` <small class="side">${esc(ex.side)}</small>`:''}</span><small id="film"></small></div><p>${esc(f?'':note?note+'. ':'')}${S.left===null?'':S.left?`Stop with ${S.left} left in you.`:"Go until you can't do another."}</p>`;
-  wasStuck=f===want&&stuck();const l=[];if(wasStuck)l.push(['Play video',byPinch]);else if(ex.views.filter(x=>!failed.has(x.yt)).length>1)l.push(['Other angle',()=>{view=(view+1)%ex.views.length;draw(true)}]);
-  l.push(['Back',back],['Set done',setDone]);m=buttons(l);
+  wasStuck=f===want&&stuck();const l=[];if(wasStuck)l.push(['Play video',byPinch]);else if(f&&ex.views.filter(x=>!failed.has(x.yt)).length>1)l.push(['Other angle',()=>{view=(view+1)%ex.views.length;draw(true)}]);
+  l.push([videoOff?'Video on':'Video off',()=>{setOff(!videoOff);note='';draw()}],['Back',back],['Set done',setDone]);m=buttons(l);
  }else if(scr==='rest'){
   const same=c.n>0;
   const k=called(c).replace(/ of \d+$/,'');
@@ -197,6 +199,7 @@ function draw(keep){
   h=`<h2 style="font-size:15cqw;margin-top:14cqw">All ${flat.filter(x=>!x.s.warm).length} sets done</h2><p>${esc(P.name)} is finished.</p>`;
   m=buttons([['Back',undo],['Finish',()=>{run=null;save();home()}]]);
  }
+ lens.firstChild.classList.toggle('bare',scr==='set'&&!f);
  if(f!==null)film(f,scr==='set'&&(ex.views[view]||ex.views[0]).tall);if(scr==='test'&&(!check||!check.now))vid.hidden=true;
  const M=$('main'),app=M.parentNode;M.innerHTML=h;if(scr==='set')status();
  for(let k=1;;k-=.05){M.style.zoom=k;if(k<.6||app.scrollHeight<=app.clientHeight+1)break}
